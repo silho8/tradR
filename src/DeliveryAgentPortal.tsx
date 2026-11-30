@@ -80,6 +80,18 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     } finally { setLoading(false) }
   }, [db, onToast, user?.id])
 
+  async function notifyOrderEvent(orderId: string, eventType: string) {
+    if (!user) return
+    const { data: event, error } = await db.from('order_events').select('id')
+      .eq('order_id', orderId).eq('actor_user_id', user.id).eq('event_type', eventType)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if (error) { console.warn('Delivery update was saved, but its notification event could not be loaded:', error.message); return }
+    if (event?.id) {
+      const { error: pushError } = await db.functions.invoke('notify-order-chat', { body: { event_id: event.id } })
+      if (pushError) console.warn('Delivery update was saved, but buyer push notification could not be sent:', pushError.message)
+    }
+  }
+
   useEffect(() => { if (open && user) void load() }, [open, user?.id, load])
 
   useEffect(() => {
@@ -143,7 +155,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     setBusy(task.delivery_id)
     const { data, error } = await db.rpc('agent_accept_delivery', { p_delivery_id: task.delivery_id })
     if (error) onToast(error.message.includes('already accepted') ? 'Another agent got there first. The job is no longer available.' : error.message)
-    else { onToast(`You got order ${data?.order_number || task.order_number}. The pickup and drop-off details are now available.`); await load() }
+    else { await notifyOrderEvent(task.order_id, 'agent_accepted_delivery'); onToast(`You got order ${data?.order_number || task.order_number}. The pickup and drop-off details are now available.`); await load() }
     setBusy('')
   }
 
@@ -153,7 +165,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     setBusy(task.delivery_id)
     const { error } = await db.rpc('agent_mark_delivery_picked_up', { p_delivery_id: task.delivery_id })
     if (error) onToast(error.message)
-    else { onToast('Pickup recorded. The buyer can now share their one-time handover code.'); await load() }
+    else { await notifyOrderEvent(task.order_id, 'delivery_dispatched'); onToast('Pickup recorded. The buyer can now share their one-time handover code.'); await load() }
     setBusy('')
   }
 
@@ -184,7 +196,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
       p_code: codeInputs[task.delivery_id] ?? '',
     })
     if (error) onToast(error.message)
-    else if (data?.success) { onToast(data.message || 'Delivery verified.'); setCodeInputs(current => ({ ...current, [task.delivery_id]: '' })); await load() }
+    else if (data?.success) { await notifyOrderEvent(task.order_id, 'delivery_completed'); onToast(data.message || 'Delivery verified.'); setCodeInputs(current => ({ ...current, [task.delivery_id]: '' })); await load() }
     else onToast(data?.message || 'Could not verify that code.')
     setBusy('')
   }

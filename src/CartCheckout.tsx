@@ -7,7 +7,7 @@ type CartListing = {
   price_ngn: number
   stock_quantity?: number | null
   image_urls?: string[] | null
-  vendor?: { id?: string; profile_id?: string; shop_name?: string } | null
+  vendor?: { id?: string; profile_id?: string; shop_name?: string; accepts_tradr_delivery?: boolean } | null
 }
 type CartLine = {
   id: string
@@ -34,11 +34,15 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
   const [buyerName, setBuyerName] = useState('')
   const [buyerPhone, setBuyerPhone] = useState('')
   const [buyerNote, setBuyerNote] = useState('')
+  const [deliveryMethod, setDeliveryMethod] = useState<'seller' | 'tradr'>('seller')
+  const [deliveryAddress, setDeliveryAddress] = useState('')
   const [paymentChecking, setPaymentChecking] = useState(false)
 
   const subtotal = useMemo(() => lines.reduce((sum, line) => sum + Number(line.listing?.price_ngn ?? 0) * line.quantity, 0), [lines])
   const shopCount = new Set(lines.map(line => line.listing?.vendor?.id).filter((id): id is string => Boolean(id))).size
-  const total = subtotal
+  const canUseTradr = lines.length > 0 && lines.every(line => line.listing?.vendor?.accepts_tradr_delivery !== false)
+  const deliveryFee = deliveryMethod === 'tradr' ? shopCount * 1000 : 0
+  const total = subtotal + deliveryFee
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0)
 
   const loadCart = useCallback(async () => {
@@ -59,7 +63,7 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
       return
     }
     const { data, error } = await db.from('cart_items')
-      .select('id,listing_id,quantity,listing:listings(id,title,price_ngn,stock_quantity,image_urls,vendor:vendors(id,profile_id,shop_name))')
+      .select('id,listing_id,quantity,listing:listings(id,title,price_ngn,stock_quantity,image_urls,vendor:vendors(id,profile_id,shop_name,accepts_tradr_delivery))')
       .eq('cart_id', cart.id)
       .order('created_at', { ascending: true })
     if (error) throw error
@@ -219,6 +223,10 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
       onToast('Enter your name and a valid phone number to continue.')
       return
     }
+    if (deliveryMethod === 'tradr' && (!canUseTradr || deliveryAddress.trim().length < 5)) {
+      onToast('Enter a delivery address and make sure every shop in your cart offers tradR agent delivery.')
+      return
+    }
     setBusy(true)
     try {
       const storageKey = `tradr.checkout-key.${user.id}.${cartId}`
@@ -230,9 +238,9 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
       const { data, error } = await db.functions.invoke('create-order-checkout', {
         body: {
           cart_id: cartId,
-          delivery_method: 'seller',
+          delivery_method: deliveryMethod,
           buyer_contact: { name: buyerName.trim(), phone: buyerPhone.trim(), email: user.email ?? '' },
-          delivery_address: null,
+          delivery_address: deliveryMethod === 'tradr' ? { address: deliveryAddress.trim() } : null,
           buyer_note: buyerNote.trim(),
           idempotency_key: idempotencyKey,
         },
@@ -276,11 +284,13 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
           </article>)}</div>
           <div className="cart-summary"><span>Items subtotal</span><b>{money(subtotal)}</b></div>
           {shopCount > 1 && <p className="cart-multishop-note">Your cart has items from {shopCount} shops. Each shop will receive its own order after your single payment.</p>}
+          <section className="cart-delivery-choice"><b>Delivery method</b><label><input type="radio" name="delivery-method" checked={deliveryMethod === 'seller'} onChange={() => setDeliveryMethod('seller')}/> Seller-managed delivery <small>Arrange collection or delivery directly with each shop.</small></label>{canUseTradr ? <label><input type="radio" name="delivery-method" checked={deliveryMethod === 'tradr'} onChange={() => setDeliveryMethod('tradr')}/> tradR. Errand <small>Approved campus agents collect and deliver. ₦1,000 per shop.</small></label> : <small>tradR. Errand is unavailable because at least one shop in your cart has opted out.</small>}{deliveryMethod === 'tradr' && <label>Delivery address<textarea value={deliveryAddress} onChange={event => setDeliveryAddress(event.target.value)} rows={2} maxLength={500} placeholder="Building, room, campus landmark and directions"/></label>}</section>
           <div className="cart-contact-fields">
             <label>Your name<input value={buyerName} onChange={event => setBuyerName(event.target.value)} placeholder="Full name" autoComplete="name"/></label>
             <label>Phone number<input value={buyerPhone} onChange={event => setBuyerPhone(event.target.value)} placeholder="08012345678" inputMode="tel" autoComplete="tel"/></label>
             <label>Note for the shop (optional)<textarea value={buyerNote} onChange={event => setBuyerNote(event.target.value)} rows={2} maxLength={1000} placeholder="Anything the seller should know?"/></label>
           </div>
+          <div className="cart-summary"><span>Delivery fee</span><b>{money(deliveryFee)}</b></div>
           <div className="cart-total"><span>Total to pay</span><b>{money(total)}</b></div>
           <button type="button" className="modal-primary cart-checkout-button" disabled={busy || !lines.length} onClick={() => void checkout()}>{busy ? 'Preparing secure checkout…' : 'Continue to secure payment'} <span>↗</span></button>
           <small className="form-footnote">Your order is created using current shop prices. Payment is confirmed securely by Paystack before the shop receives your order.</small>

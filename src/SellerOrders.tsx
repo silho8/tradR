@@ -29,7 +29,7 @@ type SellerOrder = {
 const money = (amount: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount / 100)
 const statusLabels: Record<string, string> = {
   pending_seller_confirmation: 'New order', accepted: 'Accepted', preparing: 'Preparing',
-  ready_for_handover: 'Ready for handover', dispatched: 'With delivery agent',
+  ready_for_handover: 'Ready for handover', dispatched: 'Out for delivery',
   delivered: 'Delivered', completed: 'Completed', cancelled: 'Cancelled',
   refund_pending: 'Refund pending', refunded: 'Refunded', disputed: 'Under review',
 }
@@ -38,7 +38,7 @@ function nextAction(order: SellerOrder) {
   if (order.order_status === 'pending_seller_confirmation') return { status: 'accepted', label: 'Accept order' }
   if (order.order_status === 'accepted') return { status: 'preparing', label: 'Start preparing' }
   if (order.order_status === 'preparing') return { status: 'ready_for_handover', label: 'Mark ready' }
-  if (order.order_status === 'ready_for_handover' && order.delivery_method === 'seller') return { status: 'delivered', label: 'Confirm delivered' }
+  if (order.order_status === 'ready_for_handover' && order.delivery_method === 'seller') return { status: 'dispatched', label: 'Mark out for delivery' }
   return null
 }
 
@@ -47,6 +47,9 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState('')
   const [filter, setFilter] = useState<'all' | 'new' | 'active' | 'done'>('all')
+  const [acceptsTradrDelivery, setAcceptsTradrDelivery] = useState(true)
+  const [deliveryPreferenceBusy, setDeliveryPreferenceBusy] = useState(false)
+  const [handoverCodes, setHandoverCodes] = useState<Record<string, string>>({})
 
   const loadOrders = useCallback(async () => {
     setLoading(true)
@@ -67,6 +70,29 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
   }, [db, onToast, vendorId])
 
   useEffect(() => { void loadOrders() }, [loadOrders])
+  useEffect(() => {
+    const channel = db.channel('tradr-seller-orders-' + vendorId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: 'vendor_id=eq.' + vendorId }, () => { void loadOrders() })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'deliveries' }, () => { void loadOrders() })
+      .subscribe()
+    return () => { void db.removeChannel(channel) }
+  }, [db, loadOrders, vendorId])
+  useEffect(() => {
+    let active = true
+    void db.from('vendors').select('accepts_tradr_delivery').eq('id', vendorId).maybeSingle().then(({ data, error }) => {
+      if (active && !error && data) setAcceptsTradrDelivery(data.accepts_tradr_delivery)
+    })
+    return () => { active = false }
+  }, [db, vendorId])
+
+  async function updateDeliveryPreference(value: boolean) {
+    if (deliveryPreferenceBusy) return
+    setDeliveryPreferenceBusy(true)
+    const { error } = await db.rpc('set_shop_delivery_preference', { p_accepts_tradr_delivery: value })
+    if (error) onToast(error.message)
+    else { setAcceptsTradrDelivery(value); onToast(value ? 'tradR agent delivery is now available for new orders.' : 'New orders will use seller-managed delivery.') }
+    setDeliveryPreferenceBusy(false)
+  }
 
   async function resendAgentAlert(order: SellerOrder) {
     if (order.delivery_method !== 'tradr' || order.order_status !== 'ready_for_handover' || busyId) return
@@ -84,11 +110,33 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
     }
   }
 
+  async function verifySellerHandover(order: SellerOrder) {
+    if (busyId) return
+    const code = (handoverCodes[order.id] || '').trim().toUpperCase()
+    if (code.length !== 8) { onToast('Enter the buyer’s 8-character handover code.'); return }
+    setBusyId(order.id)
+    try {
+      const { data, error } = await db.rpc('seller_verify_delivery_code', { p_order_id: order.id, p_code: code })
+      if (error) throw error
+      if (!data?.success) { onToast(data?.message || 'Could not verify this handover.'); return }
+      setHandoverCodes(current => ({ ...current, [order.id]: '' }))
+      const { data: event } = await db.from('order_events').select('id').eq('order_id', order.id).eq('event_type', 'delivery_completed').order('created_at', { ascending: false }).limit(1).maybeSingle()
+      if (event?.id) {
+        const { error: pushError } = await db.functions.invoke('notify-order-chat', { body: { event_id: event.id } })
+        if (pushError) console.warn('Handover verified, but buyer push alert could not be sent:', pushError.message)
+      }
+      onToast(data.message || 'Handover verified.')
+      await loadOrders()
+    } catch (error) {
+      onToast(error instanceof Error ? error.message : 'Could not verify this handover.')
+    } finally { setBusyId('') }
+  }
+
   async function updateStatus(order: SellerOrder) {
     const action = nextAction(order)
     if (!action || busyId) return
-    const confirmText = action.status === 'delivered'
-      ? 'Confirm that this order has been handed to the buyer. Only do this after the buyer has received it.'
+    const confirmText = action.status === 'dispatched'
+      ? 'Confirm that this seller-managed order is leaving your shop. The buyer will generate a one-time handover code for the delivery person to verify at handover.'
       : action.status === 'accepted'
         ? 'Accept this paid order and confirm that you can fulfil it?'
         : action.status === 'preparing'
@@ -135,6 +183,7 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
 
   return <section className="seller-orders-section">
     <div className="seller-orders-heading"><div><span className="eyebrow">PAID ORDERS</span><h3>Orders from your shop.</h3><p>Only successfully paid orders appear here.</p></div><button type="button" className="seller-orders-refresh" onClick={() => void loadOrders()} disabled={loading}>↻ Refresh</button></div>
+    <section className="seller-delivery-preference"><div><b>tradR. agent delivery</b><small>{acceptsTradrDelivery ? 'Buyers can choose an approved tradR. agent for new orders.' : 'New orders will use seller-managed delivery.'} Existing orders keep their original delivery method.</small></div><button type="button" role="switch" aria-checked={acceptsTradrDelivery} disabled={deliveryPreferenceBusy} className={acceptsTradrDelivery ? 'theme-switch is-on' : 'theme-switch'} onClick={() => void updateDeliveryPreference(!acceptsTradrDelivery)} aria-label="Allow tradR agent delivery"><span/></button></section>
     <div className="seller-orders-summary"><article><span>ALL ORDERS</span><b>{orders.length}</b></article><article><span>NEED YOUR ATTENTION</span><b>{newCount}</b></article><article><span>SELLER PROCEEDS</span><b>{money(orders.filter(order => !['cancelled', 'refunded'].includes(order.order_status)).reduce((sum, order) => sum + Number(order.seller_net_kobo), 0))}</b></article></div>
     <div className="seller-orders-filters" aria-label="Filter orders">{(['all', 'new', 'active', 'done'] as const).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value === 'all' ? 'All' : value === 'new' ? `New${newCount ? ` · ${newCount}` : ''}` : value === 'active' ? 'In progress' : 'Completed'}</button>)}</div>
     {loading ? <div className="seller-orders-empty">Loading your paid orders…</div> : visibleOrders.length ? <div className="seller-orders-list">{visibleOrders.map(order => {
@@ -149,6 +198,7 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
         {order.buyer_note && <div className="seller-order-note"><b>Buyer’s note</b><span>{order.buyer_note}</span></div>}
         <div className="seller-order-finance"><span>Items total <b>{money(Number(order.items_subtotal_kobo))}</b></span><span>tradR commission (5%) <b>−{money(Number(order.marketplace_commission_kobo))}</b></span><span className="seller-order-net">Your sale proceeds <b>{money(Number(order.seller_net_kobo))}</b></span></div>
         {action && <button type="button" className="seller-order-action" disabled={busyId === order.id} onClick={() => void updateStatus(order)}>{busyId === order.id ? 'Updating…' : action.label} <span>↗</span></button>}
+        {order.delivery_method === 'seller' && order.order_status === 'dispatched' && <div className="delivery-agent-verify seller-handover-verify"><label>Buyer’s 8-character handover code<input value={handoverCodes[order.id] || ''} onChange={event => setHandoverCodes(current => ({ ...current, [order.id]: event.target.value.toUpperCase().slice(0, 8) }))} autoComplete="off" maxLength={8} placeholder="Enter code" /></label><button type="button" className="seller-order-action" disabled={!!busyId || (handoverCodes[order.id] || '').length !== 8} onClick={() => void verifySellerHandover(order)}>{busyId === order.id ? 'Verifying…' : 'Verify handover'} <span>↗</span></button></div>}
         {order.delivery_method === 'tradr' && order.order_status === 'ready_for_handover' && <><p className="seller-order-agent-note">Your part is done. The delivery is open to approved agents. The first one to accept gets it.</p><button type="button" className="seller-order-action seller-order-alert-retry" disabled={!!busyId} onClick={() => void resendAgentAlert(order)}>{busyId === order.id ? 'Sending alert…' : 'Resend agent alert'} <span>↗</span></button></>}
       </article>
     })}</div> : <div className="seller-orders-empty"><b>{filter === 'new' ? 'No new orders.' : filter === 'active' ? 'Nothing being processed.' : filter === 'done' ? 'No completed orders yet.' : 'Your first order will appear here.'}</b><p>When a buyer completes payment, their order and the items they purchased will show up here.</p></div>}

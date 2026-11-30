@@ -11,6 +11,7 @@ type PayoutAccountRow = { vendor_id: string; bank_name: string; account_name: st
 type SupportChatData = { support_case: { id: string; status: string; order_id: string }; order: { public_order_number: string; buyer_id: string; buyer_contact_snapshot: { name?: string } | null; vendor: { shop_name?: string; profile_id?: string } | null }; messages: Array<{ id: string; sender_id: string; body: string; created_at: string }>; events: Array<{ id: string; event_type: string; public_message: string | null; created_at: string; actor_type: string }> }
 type DeliveryAgentRow = { id: string; display_name: string; phone: string; status: string; created_at: string; government_id_path: string | null; selfie_path: string | null; government_id_url?: string | null; selfie_url?: string | null }
 type DeliveryIncidentRow = { id: string; delivery_id: string; order_id: string; reason: string; details: string; status: string; created_at: string; admin_notes: string | null; pickup_completed: boolean }
+type DeliveryOpsRow = { id: string; method: 'seller' | 'tradr'; status: string; fee_kobo: number; assigned_agent_id: string | null; dispatch_at: string | null; delivered_at: string | null; created_at: string; destination_snapshot: { address?: string } | null; orders?: { public_order_number: string; order_status: string; payment_status: string; buyer_contact_snapshot: { name?: string; phone?: string } | null; vendors?: { shop_name: string } | null } | null; delivery_agents?: { display_name: string; phone: string } | null }
 type PayoutRow = { id: string; order_id: string | null; vendor_id?: string; agent_id?: string; amount_kobo: number; status: string; requested_at: string; eligible_at?: string | null; payout_reference?: string | null; failure_reason?: string | null; payout_account?: PayoutAccountRow }
 type AdminRecipient = { id: string; user_id: string; phone_e164: string; label: string; withdrawal_alerts_enabled: boolean }
 type WithdrawalRow = { id: string; vendor_id: string; amount_kobo: number; status: string; requested_at: string; bank_name: string; account_name: string; account_last4: string; transfer_reference: string | null; admin_note: string | null; reminder_count: number; vendors?: { shop_name: string }[] | null }
@@ -33,6 +34,8 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
   const [supportChatBusy, setSupportChatBusy] = useState(false)
   const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>([])
   const [adminRecipients, setAdminRecipients] = useState<AdminRecipient[]>([])
+  const [deliveryOps, setDeliveryOps] = useState<DeliveryOpsRow[]>([])
+  const [agentChoices, setAgentChoices] = useState<Record<string, string>>({})
   const [recipientPhone, setRecipientPhone] = useState('')
   const [recipientLabel, setRecipientLabel] = useState('')
 
@@ -45,15 +48,16 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
       setLoading(false)
       return
     }
-    const [agentResult, incidentResult, sellerPayoutResult, agentPayoutResult, withdrawalResult, recipientResult] = await Promise.all([
+    const [agentResult, incidentResult, sellerPayoutResult, agentPayoutResult, withdrawalResult, recipientResult, deliveryResult] = await Promise.all([
       db.from('delivery_agents').select('id,display_name,phone,status,created_at,government_id_path,selfie_path').order('created_at', { ascending: false }),
       db.from('delivery_incidents').select('id,delivery_id,order_id,reason,details,status,created_at,admin_notes,pickup_completed').order('created_at', { ascending: false }),
       db.from('seller_payouts').select('id,order_id,vendor_id,amount_kobo,status,requested_at,eligible_at,provider_reference,failure_reason').order('requested_at', { ascending: false }),
       db.from('delivery_agent_payouts').select('id,order_id,agent_id,amount_kobo,status,requested_at,payout_reference,failure_reason').order('requested_at', { ascending: false }),
       db.from('seller_withdrawal_requests').select('id,vendor_id,amount_kobo,status,requested_at,bank_name,account_name,account_last4,transfer_reference,admin_note,reminder_count,vendors(shop_name)').order('requested_at', { ascending: false }),
       db.from('admin_notification_recipients').select('id,user_id,phone_e164,label,withdrawal_alerts_enabled').order('created_at', { ascending: true }),
+      db.from('deliveries').select('id,method,status,fee_kobo,assigned_agent_id,dispatch_at,delivered_at,created_at,destination_snapshot,orders(public_order_number,order_status,payment_status,buyer_contact_snapshot,vendors(shop_name)),delivery_agents(display_name,phone)').order('created_at', { ascending: false }).limit(100),
     ])
-    const failedResult = [agentResult, incidentResult, sellerPayoutResult, agentPayoutResult, withdrawalResult, recipientResult].find(result => result.error)
+    const failedResult = [agentResult, incidentResult, sellerPayoutResult, agentPayoutResult, withdrawalResult, recipientResult, deliveryResult].find(result => result.error)
     if (failedResult?.error) {
       setFailure(failedResult.error.message || 'Could not load delivery operations.')
       setLoading(false)
@@ -68,6 +72,7 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
     })) as DeliveryAgentRow[]
     setWithdrawals((withdrawalResult.data ?? []) as WithdrawalRow[])
     setAdminRecipients((recipientResult.data ?? []) as AdminRecipient[])
+    setDeliveryOps((deliveryResult.data ?? []) as unknown as DeliveryOpsRow[])
     setQueue({
       vendors: Array.isArray(data?.vendors) ? data.vendors : [],
       reports: Array.isArray(data?.reports) ? data.reports : [],
@@ -87,6 +92,9 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
   useEffect(() => {
     const channel = db.channel('tradr-admin-withdrawal-queue')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'seller_withdrawal_requests' }, () => { void loadQueue() })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'deliveries' }, () => { void loadQueue() })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => { void loadQueue() })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_agents' }, () => { void loadQueue() })
       .subscribe()
     return () => { void db.removeChannel(channel) }
   }, [db, loadQueue])
@@ -115,6 +123,16 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
       setNotice(status === 'approved' ? 'Delivery agent approved.' : 'Delivery agent suspended.')
       if (emailError || emailData?.error || !emailData?.applicant_email_sent) setFailure('The review decision was saved, but the applicant email could not be sent. Please retry the notification.')
     }
+    await loadQueue(); setBusyId('')
+  }
+
+  async function assignDelivery(deliveryId: string) {
+    const agentId = agentChoices[deliveryId]
+    if (!agentId || busyId) return
+    setBusyId(deliveryId); setNotice(''); setFailure('')
+    const { error } = await db.rpc('admin_assign_delivery_agent', { p_delivery_id: deliveryId, p_agent_id: agentId })
+    if (error) setFailure(error.message)
+    else setNotice('Delivery assigned. The buyer and selected agent have been notified.')
     await loadQueue(); setBusyId('')
   }
 
@@ -246,6 +264,23 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
           <p>{vendor.bio || 'No shop description provided.'}</p>
           <div className="admin-actions"><button disabled={!!busyId} onClick={() => void act('review_vendor', vendor.id, 'rejected')}>Reject shop</button><button className="approve" disabled={!!busyId} onClick={() => void act('review_vendor', vendor.id, 'approved')}>{busyId === vendor.id ? 'Saving…' : 'Approve shop'}</button></div>
         </article>) : <div className="dashboard-empty"><b>No legacy shops awaiting review.</b><span>New shops are approved automatically. This queue is only for older accounts that were pending before the change.</span></div> : tab === 'active' ? queue.activeListings.length ? Object.entries(activeByShop).map(([shopName, items]) => <section className="admin-shop-group" key={shopName}><div className="admin-shop-group-heading"><b>{shopName}</b><span>{items.length} active listing{items.length === 1 ? '' : 's'}</span></div>{items.map(listing => <article className="admin-item" key={listing.id}><div className="admin-item-heading"><div><b>{listing.title}</b><small>{naira(Number(listing.price_ngn))} · {listing.category}</small><small>Published {dateLabel(listing.created_at)} · Expires {dateLabel(listing.visible_until)}</small></div><span className="dashboard-status">ACTIVE</span></div><div className="admin-listing-preview">{listing.image_urls?.[0] && <img src={listing.image_urls[0]} alt="" loading="lazy" />}<div><p>{listing.description}</p></div></div><div className="admin-actions"><button className="danger-link" disabled={!!busyId} onClick={() => { if (window.confirm(`Remove “${listing.title}” from ${shopName}? It will immediately disappear from the marketplace. The record will be retained for moderation history.`)) void act('remove_listing', listing.id, '') }}>{busyId === listing.id ? 'Removing…' : 'Remove listing'}</button></div></article>)}</section>) : <div className="dashboard-empty"><b>No active listings.</b><span>Approved, currently published products will appear here, grouped by shop.</span></div> : tab === 'delivery' ? <>
+          <section className="admin-delivery-operations">
+            <div className="admin-item-heading"><div><b>Live delivery operations</b><small>Current delivery status across tradR Errand and seller-managed handovers. Updates refresh automatically.</small></div><span className="dashboard-status">{deliveryOps.filter(item => !['delivered','cancelled'].includes(item.status)).length} active</span></div>
+            {deliveryOps.filter(item => !['delivered','cancelled'].includes(item.status)).length ? deliveryOps.filter(item => !['delivered','cancelled'].includes(item.status)).map(delivery => {
+              const order = delivery.orders
+              const shopValue = order?.vendors
+              const shopName = Array.isArray(shopValue) ? shopValue[0]?.shop_name : shopValue?.shop_name
+              const assignedAgent = delivery.delivery_agents
+              return <article className="admin-item admin-delivery-operation" key={delivery.id}>
+                <div className="admin-item-heading"><div><b>{order?.public_order_number || 'Order'}</b><small>{shopName || 'Shop'} · {delivery.method === 'tradr' ? 'tradR Errand' : 'Seller-managed'} · {order?.order_status?.replaceAll('_',' ') || 'Order status unavailable'}</small></div><span className="dashboard-status pending">{delivery.status.replaceAll('_',' ').toUpperCase()}</span></div>
+                {order?.buyer_contact_snapshot?.name && <small>Buyer: {order.buyer_contact_snapshot.name}{order.buyer_contact_snapshot.phone ? ' · ' + order.buyer_contact_snapshot.phone : ''}</small>}
+                {delivery.destination_snapshot?.address && <small>Drop-off: {delivery.destination_snapshot.address}</small>}
+                {assignedAgent ? <small>Assigned agent: {assignedAgent.display_name} · {assignedAgent.phone}</small> : delivery.method === 'tradr' ? <small>Waiting for an approved agent to accept.</small> : <small>Managed by the shop.</small>}
+                {delivery.dispatch_at && <small>Dispatched: {dateLabel(delivery.dispatch_at)}</small>}
+                {delivery.method === 'tradr' && delivery.status === 'ready' && !delivery.assigned_agent_id && <div className="admin-actions"><select aria-label={'Assign agent to '+(order?.public_order_number || 'delivery')} value={agentChoices[delivery.id] || ''} onChange={event => setAgentChoices(current => ({ ...current, [delivery.id]: event.target.value }))}><option value="">Choose approved agent</option>{queue.deliveryAgents.filter(agent => agent.status === 'approved').map(agent => <option key={agent.id} value={agent.id}>{agent.display_name} · {agent.phone}</option>)}</select><button className="approve" disabled={!!busyId || !agentChoices[delivery.id]} onClick={() => void assignDelivery(delivery.id)}>{busyId === delivery.id ? 'Assigning…' : 'Assign agent'}</button></div>}
+              </article>
+            }) : <div className="dashboard-empty"><b>No active deliveries.</b><span>New paid orders will appear here as sellers prepare and dispatch them.</span></div>}
+          </section>
           <div className="dashboard-empty"><b>Delivery-agent applications</b><span>Approve trusted agents before they can accept buyer-paid tradR deliveries.</span></div>
           {queue.deliveryAgents.length ? queue.deliveryAgents.map(agent => <article className="admin-item" key={agent.id}>
             <div className="admin-item-heading"><div><b>{agent.display_name}</b><small>{agent.phone} · Applied {dateLabel(agent.created_at)}</small></div><span className="dashboard-status pending">{agent.status.toUpperCase()}</span></div>
@@ -253,7 +288,7 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
             {agent.status === 'pending' && <div className="admin-actions"><button disabled={!!busyId} onClick={() => void reviewAgent(agent.id, 'suspended')}>Reject application</button><button className="approve" disabled={!!busyId || !agent.government_id_url || !agent.selfie_url} onClick={() => void reviewAgent(agent.id, 'approved')}>{busyId === agent.id ? 'Saving…' : 'Approve verified agent'}</button></div>}
             {agent.status === 'approved' && <div className="admin-actions"><button disabled={!!busyId} onClick={() => void reviewAgent(agent.id, 'suspended')}>Suspend agent</button></div>}
           </article>) : <div className="dashboard-empty"><b>No delivery-agent applications yet.</b><span>Applications submitted from the Delivery work portal will appear here.</span></div>}
-          <div className="dashboard-empty"><b>Automatic first-acceptance dispatch</b><span>When a seller marks a tradR delivery ready, every approved agent is alerted. The first agent to accept it gets the job automatically. Admins no longer assign individual deliveries.</span></div>
+          <div className="dashboard-empty"><b>Automatic first-acceptance dispatch</b><span>When a seller marks a tradR delivery ready, every approved agent is alerted. The first agent to accept gets the job automatically. Admins can use the assignment control above as a fallback for an unclaimed job.</span></div>
           <div className="dashboard-empty"><b>Delivery incidents</b><span>Reported failures pause the order and hold payouts until an admin investigates.</span></div>
           {queue.incidents.filter(item => ['pending','reviewing','refund_required'].includes(item.status)).map(incident => <article className="admin-item" key={incident.id}>
             <div className="admin-item-heading"><div><b>{incident.reason.replaceAll('_',' ')}</b><small>Order {incident.order_id.slice(0,8)} · {dateLabel(incident.created_at)}</small></div><span className="dashboard-status pending">{incident.status.toUpperCase()}</span></div>
