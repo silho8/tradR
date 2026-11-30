@@ -1751,3 +1751,74 @@ button,a,.category-pill,.listing-card,.admin-sidebar .admin-tabs button{ -webkit
 
 /* Per-order delivery choice is made by the seller during acceptance. */
 .seller-order-delivery-choice{display:grid;gap:9px;padding:12px;background:#f6f8f1;border:1px solid #e4eadc;border-radius:7px}.seller-order-delivery-choice>b{font-size:10px;color:var(--navy)}.seller-order-delivery-choice label{display:grid;grid-template-columns:16px 1fr;align-items:start;gap:8px;padding:10px;background:#fff;border:1px solid #dce4d8;border-radius:5px;color:var(--navy);font-size:9px;font-weight:800;cursor:pointer}.seller-order-delivery-choice label:has(input:checked){border-color:#91aa57;background:#f5f8ed}.seller-order-delivery-choice label.is-disabled{opacity:.55;cursor:not-allowed}.seller-order-delivery-choice input{width:14px;height:14px;margin:1px 0 0;accent-color:#779a37}.seller-order-delivery-choice label small{grid-column:2;font-size:8px;line-height:1.45;color:#77847e;font-weight:400}.seller-order-delivery-choice>.field-hint{font-size:8px;line-height:1.5;color:#77847e;margin:0}.theme-dark .seller-order-delivery-choice{background:#1d3027;border-color:#354650}.theme-dark .seller-order-delivery-choice>b{color:#e4edf1}.theme-dark .seller-order-delivery-choice label{background:#17232d;border-color:#354650;color:#e4edf1}.theme-dark .seller-order-delivery-choice label:has(input:checked){background:#263a2a;border-color:#8ba75c}.theme-dark .seller-order-delivery-choice label small,.theme-dark .seller-order-delivery-choice>.field-hint{color:#b0c0b8}
+
+/* Errand feedback states: loading is visible, calm, and never mistaken for a dead page. */
+.delivery-agent-floating-loader{position:fixed;z-index:160;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:11px 16px;border:1px solid rgba(16,42,67,.1);border-radius:999px;background:rgba(255,255,255,.94);color:#294353;box-shadow:0 10px 34px rgba(16,42,67,.14);font-size:11px;font-weight:700;letter-spacing:.01em;transform:translateX(-50%);animation:errand-loader-float 2.8s ease-in-out infinite;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.delivery-agent-loader-orb{position:relative;display:inline-block;width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#9bc84c;box-shadow:0 0 0 4px rgba(200,241,105,.24);animation:errand-loader-pulse 1.8s ease-in-out infinite}
+.delivery-agent-loading-state{display:grid;justify-items:center;gap:10px;padding:38px 20px;border:1px solid #e3ebe4;border-radius:17px;background:#fbfcfa;text-align:center}
+.delivery-agent-loading-state .delivery-agent-loader-orb{width:16px;height:16px}
+.delivery-agent-loading-state b{font-size:14px;color:#183247}
+.delivery-agent-loading-state>span:last-child{font-size:11px;line-height:1.5;color:#718188}
+.delivery-agent-load-error{display:grid;gap:11px;padding:20px;border:1px solid #f0d8d4;border-radius:16px;background:#fff9f7;color:#6e413b}
+.delivery-agent-load-error b{font-size:14px}
+.delivery-agent-load-error>span{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.delivery-agent-load-error button{justify-self:start}
+@keyframes errand-loader-float{0%,100%{margin-bottom:0}50%{margin-bottom:5px}}
+@keyframes errand-loader-pulse{0%,100%{transform:scale(.88);opacity:.78;box-shadow:0 0 0 3px rgba(200,241,105,.2)}50%{transform:scale(1.08);opacity:1;box-shadow:0 0 0 7px rgba(200,241,105,.08)}}
+@media(prefers-reduced-motion:reduce){.delivery-agent-floating-loader,.delivery-agent-loader-orb{animation:none!important}}
+
+/* Admin mobile is a dedicated single-column workspace, not a compressed desktop grid. */
+@media(max-width:650px){
+ .admin-route-backdrop .admin-workspace{display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden;background:#f6f8f6}
+ .admin-route-backdrop .admin-sidebar{display:block;flex:0 0 auto;min-height:0;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border:0;border-bottom:1px solid rgba(255,255,255,.1)}
+ .admin-route-backdrop .admin-brand{display:flex;align-items:center;gap:9px;padding:0 3px}
+ .admin-route-backdrop .admin-brand-mark{width:34px;height:34px;flex:0 0 34px}
+ .admin-route-backdrop .admin-brand>b{font-size:21px}
+ .admin-route-backdrop .admin-sidebar .admin-tabs{display:flex;flex-direction:row;align-items:stretch;gap:6px;margin:10px -2px 0;padding:0 2px 5px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .admin-route-backdrop .admin-sidebar .admin-tabs::-webkit-scrollbar{display:none}
+ .admin-route-backdrop .admin-sidebar .admin-tabs button{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;width:auto;min-width:fit-content;min-height:42px;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;font-size:11px;line-height:1;white-space:nowrap}
+ .admin-route-backdrop .admin-sidebar .admin-tabs button.active{box-shadow:inset 0 -2px #c8f169}
+ .admin-route-backdrop .admin-nav-icon{width:auto;height:auto;background:transparent;font-size:14px}
+ .admin-route-backdrop .admin-nav-count{min-width:19px!important;height:19px!important}
+ .admin-route-backdrop .admin-main{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .admin-route-backdrop .admin-main-header{position:relative;align-items:flex-start;gap:10px;padding-bottom:13px}
+ .admin-route-backdrop .admin-main-header h2{margin:5px 0;font-size:22px;line-height:1.15}
+ .admin-route-backdrop .admin-main-header p{max-width:260px;font-size:11px;line-height:1.45}
+ .admin-route-backdrop .admin-header-actions{gap:6px}
+ .admin-route-backdrop .admin-user-pill{display:none}
+ .admin-route-backdrop .admin-close{width:40px;height:40px;flex:0 0 40px}
+ .admin-route-backdrop .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0 16px}
+ .admin-route-backdrop .admin-metrics article{min-height:88px;gap:6px;padding:12px;border-radius:13px}
+ .admin-route-backdrop .admin-metrics article span{font-size:9px;line-height:1.3}
+ .admin-route-backdrop .admin-metrics article b{font-size:23px}
+ .admin-route-backdrop .admin-metrics article small{font-size:9px;line-height:1.35}
+ .admin-route-backdrop .admin-queue{display:grid;flex:0 0 auto;min-height:0;gap:11px;padding:0;overflow:visible}
+ .admin-route-backdrop .admin-item{min-width:0;padding:14px;border-radius:14px}
+ .admin-route-backdrop .admin-item-heading{align-items:flex-start;gap:9px;flex-wrap:wrap}
+ .admin-route-backdrop .admin-item-heading>div{min-width:0;flex:1 1 180px}
+ .admin-route-backdrop .admin-item-heading b,.admin-route-backdrop .admin-item-heading small{overflow-wrap:anywhere}
+ .admin-route-backdrop .admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+ .admin-route-backdrop .admin-actions button{width:100%;min-width:0;min-height:44px;padding:10px;font-size:11px;line-height:1.25;white-space:normal}
+ .admin-route-backdrop .admin-delivery-operation .admin-actions{grid-template-columns:1fr}
+ .admin-route-backdrop .admin-delivery-operation .admin-actions select{width:100%;min-width:0;min-height:44px}
+ .admin-route-backdrop .admin-main input,.admin-route-backdrop .admin-main select,.admin-route-backdrop .admin-main textarea{width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px!important}
+ .admin-route-backdrop .admin-main textarea{min-height:100px}
+ .admin-route-backdrop .admin-listing-preview{grid-template-columns:76px minmax(0,1fr);gap:11px}
+ .admin-route-backdrop .admin-listing-preview img{width:76px;height:76px;object-fit:cover;border-radius:10px}
+ .admin-route-backdrop .admin-recipient-form{grid-template-columns:1fr;gap:10px}
+ .admin-route-backdrop .admin-recipient-form button{width:100%;min-height:44px}
+ .admin-route-backdrop .admin-support-chat{min-height:0;max-height:none}
+ .admin-route-backdrop .admin-support-chat>header{align-items:flex-start;gap:10px;padding:13px;flex-wrap:wrap}
+ .admin-route-backdrop .admin-support-chat>header button{min-height:40px}
+ .admin-route-backdrop .admin-support-messages{padding:12px}
+ .admin-route-backdrop .admin-support-messages article{max-width:100%;min-width:0}
+ .admin-route-backdrop .admin-footer{display:grid;grid-template-columns:1fr;gap:8px}
+ .admin-route-backdrop .admin-footer button{width:100%;min-height:44px}
+}
+@media(min-width:651px) and (max-width:900px){
+ .admin-route-backdrop .admin-workspace{grid-template-columns:178px minmax(0,1fr)}
+ .admin-route-backdrop .admin-sidebar{padding:20px 11px 16px}
+ .admin-route-backdrop .admin-main{padding:22px 17px 16px}
+ .admin-route-backdrop .admin-sidebar .admin-tabs button{grid-template-columns:22px minmax(0,1fr) auto;padding:9px 8px;font-size:11px}
+ .admin-route-backdrop .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

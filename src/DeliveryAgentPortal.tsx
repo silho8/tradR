@@ -52,20 +52,26 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
   const [codeInputs, setCodeInputs] = useState<Record<string, string>>({})
   const [applicationEmailState, setApplicationEmailState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
   const [applicationSubmitted, setApplicationSubmitted] = useState(false)
+  const [loadError, setLoadError] = useState('')
 
   async function sendApplicationEmail() {
     setApplicationEmailState('sending')
-    const { data, error } = await db.functions.invoke('delivery-agent-notifications', { body: { action: 'application_submitted' } })
-    if (error || data?.error || !data?.applicant_email_sent) {
+    try {
+      const { data, error } = await db.functions.invoke('delivery-agent-notifications', { body: { action: 'application_submitted' } })
+      if (error || data?.error || !data?.applicant_email_sent) {
+        setApplicationEmailState('failed')
+        return
+      }
+      setApplicationEmailState('sent')
+    } catch {
       setApplicationEmailState('failed')
-      return
     }
-    setApplicationEmailState('sent')
   }
 
   const load = useCallback(async () => {
     if (!user) { setAgent(null); setTasks([]); return }
     setLoading(true)
+    setLoadError('')
     try {
       const { data, error } = await db.from('delivery_agents')
         .select('id,status,display_name,phone,identity_verified_at').eq('user_id', user.id).maybeSingle()
@@ -77,7 +83,9 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
         setTasks(Array.isArray(taskData) ? taskData as DeliveryTask[] : [])
       } else setTasks([])
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'Could not load delivery work.')
+      const message = error instanceof Error ? error.message : 'Could not load your Errand account.'
+      setLoadError(message)
+      onToast(message)
     } finally { setLoading(false) }
   }, [db, onToast, user?.id])
 
@@ -108,13 +116,9 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     if (busy) return
     const normalizedPhone = normalizeNigerianPhone(phone)
     if (!normalizedPhone) { onToast('Enter a valid Nigerian WhatsApp number, e.g. 09012345678 or +2349012345678.'); return }
+    if (name.trim().length < 2) { onToast('Enter your full name.'); return }
     if (!whatsappConsent) { onToast('Please agree to receive Errand application updates on WhatsApp at this number.'); return }
     if (!governmentId || !selfie) { onToast('Upload your Lead City University ID card or a student-portal screenshot, plus a clear selfie.'); return }
-    if (!vapidPublicKey || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) { onToast('Push notifications are required for Errand agents, but this browser does not support the required setup.'); return }
-    if (Notification.permission !== 'granted') {
-      const permission = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission()
-      if (permission !== 'granted') { onToast('Allow notifications to continue with your Errand application. You can enable them in your browser site settings.'); return }
-    }
     if (!['image/jpeg', 'image/png', 'application/pdf'].includes(governmentId.type) || !['image/jpeg', 'image/png'].includes(selfie.type)) {
       onToast('Use JPG, PNG or PDF for your LCU ID card or portal proof, and JPG or PNG for your selfie.'); return
     }
@@ -123,29 +127,46 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     }
     setBusy('apply')
     try {
+      if (!vapidPublicKey || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('Push notifications are required for Errand agents, but this browser does not support the required setup.')
+      }
+      if (Notification.permission !== 'granted') {
+        const permission = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission()
+        if (permission !== 'granted') throw new Error('Allow notifications to continue with your Errand application. You can enable them in your browser site settings.')
+      }
+      if (!user) throw new Error('Your sign-in session expired. Sign in again to submit your application.')
       const idExt = governmentId.type === 'application/pdf' ? 'pdf' : governmentId.type === 'image/png' ? 'png' : 'jpg'
       const selfieExt = selfie.type === 'image/png' ? 'png' : 'jpg'
-      const idPath = user!.id + '/lcu-student-proof-' + crypto.randomUUID() + '.' + idExt
-      const selfiePath = user!.id + '/selfie-' + crypto.randomUUID() + '.' + selfieExt
+      const idPath = user.id + '/lcu-student-proof-' + crypto.randomUUID() + '.' + idExt
+      const selfiePath = user.id + '/selfie-' + crypto.randomUUID() + '.' + selfieExt
       const registration = await navigator.serviceWorker.ready
-      const subscription = await registration.pushManager.getSubscription() ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(vapidPublicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - vapidPublicKey.length % 4) % 4)), char => char.charCodeAt(0)) })
+      const subscription = await registration.pushManager.getSubscription() ?? await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: Uint8Array.from(atob(vapidPublicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - vapidPublicKey.length % 4) % 4)), char => char.charCodeAt(0)),
+      })
       const pushJson = subscription.toJSON()
       if (!pushJson.endpoint || !pushJson.keys?.p256dh || !pushJson.keys?.auth) throw new Error('Could not complete secure push-notification setup.')
-      const { error: pushError } = await db.from('push_subscriptions').upsert({ user_id: user!.id, endpoint: pushJson.endpoint, p256dh: pushJson.keys.p256dh, auth: pushJson.keys.auth, updated_at: new Date().toISOString() }, { onConflict: 'endpoint' })
+      const { error: pushError } = await db.from('push_subscriptions').upsert({
+        user_id: user.id, endpoint: pushJson.endpoint, p256dh: pushJson.keys.p256dh, auth: pushJson.keys.auth, updated_at: new Date().toISOString(),
+      }, { onConflict: 'endpoint' })
       if (pushError) throw pushError
       const { error: idError } = await db.storage.from('delivery-agent-verification').upload(idPath, governmentId, { contentType: governmentId.type, upsert: false })
       if (idError) throw idError
       const { error: selfieError } = await db.storage.from('delivery-agent-verification').upload(selfiePath, selfie, { contentType: selfie.type, upsert: false })
       if (selfieError) throw selfieError
-      const { error } = await db.rpc('apply_as_delivery_agent', {
-        p_display_name: name, p_phone: normalizedPhone,
+      const { data: application, error } = await db.rpc('apply_as_delivery_agent', {
+        p_display_name: name.trim(), p_phone: normalizedPhone,
         p_government_id_path: idPath, p_selfie_path: selfiePath, p_whatsapp_updates_consent: whatsappConsent,
       })
       if (error) throw error
+      if (!application?.id) throw new Error('The application could not be confirmed by the server. Please refresh and check your application status before submitting again.')
+      setAgent({ id: application.id, status: application.status === 'approved' ? 'approved' : 'pending', display_name: name.trim(), phone: normalizedPhone })
       setApplicationSubmitted(true)
-      setGovernmentId(null); setSelfie(null)
-      await load()
-      await sendApplicationEmail()
+      setApplicationEmailState('idle')
+      setPhone(normalizedPhone)
+      setGovernmentId(null)
+      setSelfie(null)
+      void sendApplicationEmail()
       onToast('Your delivery-agent application has been received and is awaiting review.')
     } catch (error) {
       onToast(error instanceof Error ? error.message : 'Could not submit your application.')
@@ -214,7 +235,8 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
       <span className="eyebrow">TRADR. ERRAND · DELIVERY NETWORK</span>
       <h2 id="delivery-agent-heading">Your next delivery starts here.</h2>
       <p>Apply to become a delivery agent, manage your approval, and accept nearby campus deliveries. The first approved agent to accept an open job secures it.</p>
-      {!user ? <div className="dashboard-empty"><b>Sign in to continue.</b><span>Sign in or create an account to submit your separate Errand agent application. Marketplace seller approval does not grant delivery-agent access.</span></div> : loading ? <div className="dashboard-empty">Loading your delivery account…</div> : agent?.status === 'suspended' ? <div className="delivery-agent-confirmation" role="status"><div className="delivery-agent-confirmation-icon">×</div><span className="eyebrow">APPLICATION UPDATE</span><h3>{agent.identity_verified_at ? 'Your agent access is suspended.' : 'Your application was not approved.'}</h3><p>{agent.identity_verified_at ? 'Your Errand agent access is currently unavailable. Contact tradR. support if you need clarification.' : 'The review team could not approve your application at this time. Contact tradR. support if you would like clarification.'}</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b>Not approved</b></div></div> : agent?.status === 'pending' ? <div className="delivery-agent-confirmation" role="status" aria-live="polite"><div className="delivery-agent-confirmation-icon">✓</div><span className="eyebrow">APPLICATION SUBMITTED</span><h3>{applicationSubmitted ? 'You’re officially in the review queue.' : 'Your application is with us.'}</h3><p>Thanks, {agent.display_name}. We’ve securely received your LCU student proof and selfie. The tradR. team will review your details. We’ll notify you in this portal, by email, and on WhatsApp when the team makes a decision.</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b className="delivery-agent-pending-status">Pending review</b></div><div className="delivery-agent-email-status">{applicationEmailState === 'sending' ? 'Sending your confirmation email…' : applicationEmailState === 'sent' ? '✓ Confirmation email sent. Check your inbox.' : applicationEmailState === 'failed' ? 'Your application is saved, but the email could not be sent yet.' : 'Your application is saved securely.'}</div>{applicationEmailState !== 'sent' && <button type="button" className="confirmation-secondary" disabled={applicationEmailState === 'sending'} onClick={() => void sendApplicationEmail()}>{applicationEmailState === 'sending' ? 'Sending…' : 'Send confirmation email'}</button>}<button type="button" className="confirmation-secondary" onClick={() => void load()}>Refresh application status</button></div> : agent?.status === 'approved' ? <>
+      {(loading || busy === 'apply') && <div className="delivery-agent-floating-loader" role="status" aria-live="polite"><span className="delivery-agent-loader-orb"/><span>{busy === 'apply' ? 'Submitting your application securely…' : 'Loading your Errand account…'}</span></div>}
+      {!user ? <div className="dashboard-empty"><b>Sign in to continue.</b><span>Sign in or create an account to submit your separate Errand agent application. Marketplace seller approval does not grant delivery-agent access.</span></div> : loading ? <div className="delivery-agent-loading-state"><span className="delivery-agent-loader-orb"/><b>Loading your Errand account</b><span>Checking your application and delivery access…</span></div> : loadError && !agent ? <div className="delivery-agent-load-error" role="alert"><b>We couldn’t load your Errand account.</b><span>{loadError}</span><button type="button" className="confirmation-secondary" onClick={() => void load()}>Try again</button></div> : agent?.status === 'suspended' ? <div className="delivery-agent-confirmation" role="status"><div className="delivery-agent-confirmation-icon">×</div><span className="eyebrow">APPLICATION UPDATE</span><h3>{agent.identity_verified_at ? 'Your agent access is suspended.' : 'Your application was not approved.'}</h3><p>{agent.identity_verified_at ? 'Your Errand agent access is currently unavailable. Contact tradR. support if you need clarification.' : 'The review team could not approve your application at this time. Contact tradR. support if you would like clarification.'}</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b>Not approved</b></div></div> : agent?.status === 'pending' ? <div className="delivery-agent-confirmation" role="status" aria-live="polite"><div className="delivery-agent-confirmation-icon">✓</div><span className="eyebrow">APPLICATION SUBMITTED</span><h3>{applicationSubmitted ? 'You’re officially in the review queue.' : 'Your application is with us.'}</h3><p>Thanks, {agent.display_name}. We’ve securely received your LCU student proof and selfie. The tradR. team will review your details. We’ll notify you in this portal, by email, and on WhatsApp when the team makes a decision.</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b className="delivery-agent-pending-status">Pending review</b></div><div className="delivery-agent-email-status">{applicationEmailState === 'sending' ? 'Sending your confirmation email…' : applicationEmailState === 'sent' ? '✓ Confirmation email sent. Check your inbox.' : applicationEmailState === 'failed' ? 'Your application is saved, but the email could not be sent yet.' : 'Your application is saved securely.'}</div>{applicationEmailState !== 'sent' && <button type="button" className="confirmation-secondary" disabled={applicationEmailState === 'sending'} onClick={() => void sendApplicationEmail()}>{applicationEmailState === 'sending' ? 'Sending…' : 'Send confirmation email'}</button>}<button type="button" className="confirmation-secondary" onClick={() => void load()}>Refresh application status</button></div> : agent?.status === 'approved' ? <>
         <div className="seller-orders-summary"><article><span>OPEN JOBS</span><b>{availableTasks.length}</b></article><article><span>YOUR ACTIVE TASKS</span><b>{assignedTasks.filter(task => !['delivered', 'failed', 'cancelled'].includes(task.delivery_status)).length}</b></article></div>
         <section className="delivery-agent-jobs">
           <div className="section-topline"><span>AVAILABLE NOW</span><span>FIRST ACCEPTANCE WINS</span></div>
