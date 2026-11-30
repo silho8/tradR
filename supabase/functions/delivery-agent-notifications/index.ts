@@ -54,7 +54,7 @@ async function sendApplicantWhatsApp(admin: ReturnType<typeof createClient>, age
   const phoneId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
   const version = Deno.env.get("WHATSAPP_API_VERSION");
   const introTemplate = Deno.env.get("WHATSAPP_INTRO_TEMPLATE_NAME");
-  const statusTemplate = Deno.env.get("WHATSAPP_AGENT_STATUS_TEMPLATE_NAME");
+  const statusTemplate = Deno.env.get("WHATSAPP_AGENT_STATUS_TEMPLATE_NAME") ?? "tradr_agent_application_status";
   if (!phone || !token || !phoneId || !version || !introTemplate || !statusTemplate) {
     return { sent: false, reason: !phone ? "invalid_whatsapp_number" : "whatsapp_template_or_credentials_not_configured" };
   }
