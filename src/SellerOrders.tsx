@@ -19,7 +19,7 @@ type SellerOrder = {
   delivery_fee_kobo: number
   marketplace_commission_kobo: number
   seller_net_kobo: number
-  buyer_contact_snapshot: { name?: string; phone?: string; email?: string }
+  buyer_contact_snapshot: { name?: string; phone?: string; email?: string; delivery_address?: string }
   delivery_address_snapshot: { address?: string } | null
   buyer_note: string | null
   created_at: string
@@ -50,6 +50,7 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
   const [acceptsTradrDelivery, setAcceptsTradrDelivery] = useState(true)
   const [deliveryPreferenceBusy, setDeliveryPreferenceBusy] = useState(false)
   const [handoverCodes, setHandoverCodes] = useState<Record<string, string>>({})
+  const [deliveryChoices, setDeliveryChoices] = useState<Record<string, 'seller' | 'tradr'>>({})
 
   const loadOrders = useCallback(async () => {
     setLoading(true)
@@ -135,21 +136,27 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
   async function updateStatus(order: SellerOrder) {
     const action = nextAction(order)
     if (!action || busyId) return
+    const canChooseTradr = acceptsTradrDelivery && (order.buyer_contact_snapshot?.delivery_address || '').trim().length >= 5
+    const selectedDeliveryMethod = deliveryChoices[order.id] === 'tradr' && canChooseTradr ? 'tradr' : 'seller'
     const confirmText = action.status === 'dispatched'
       ? 'Confirm that this seller-managed order is leaving your shop. The buyer will generate a one-time handover code for the delivery person to verify at handover.'
       : action.status === 'accepted'
-        ? 'Accept this paid order and confirm that you can fulfil it?'
+        ? selectedDeliveryMethod === 'tradr'
+          ? 'Accept this order with tradR. Errand delivery? ₦1,000 will be deducted from your seller proceeds. The buyer will not be charged a delivery fee.'
+          : 'Accept this order with seller-managed delivery? You will arrange delivery or collection directly with the buyer.'
         : action.status === 'preparing'
           ? 'Mark this order as being prepared?'
           : 'Mark this order as ready for handover?'
     if (!window.confirm(confirmText)) return
     setBusyId(order.id)
     try {
-      const { error } = await db.rpc('seller_update_order_status', {
-        p_order_id: order.id,
-        p_next_status: action.status,
-        p_public_message: null,
-      })
+      const { error } = action.status === 'accepted'
+        ? await db.rpc('seller_accept_order', { p_order_id: order.id, p_delivery_method: selectedDeliveryMethod })
+        : await db.rpc('seller_update_order_status', {
+            p_order_id: order.id,
+            p_next_status: action.status,
+            p_public_message: null,
+          })
       if (error) throw error
       const { data: statusEvent } = await db.from('order_events').select('id').eq('order_id', order.id).eq('actor_user_id', (await db.auth.getUser()).data.user?.id ?? '').eq('event_type', 'seller_order_status_updated').order('created_at', { ascending: false }).limit(1).maybeSingle()
       if (statusEvent?.id) {
@@ -183,7 +190,7 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
 
   return <section className="seller-orders-section">
     <div className="seller-orders-heading"><div><span className="eyebrow">PAID ORDERS</span><h3>Orders from your shop.</h3><p>Only successfully paid orders appear here.</p></div><button type="button" className="seller-orders-refresh" onClick={() => void loadOrders()} disabled={loading}>↻ Refresh</button></div>
-    <section className="seller-delivery-preference"><div><b>tradR. agent delivery</b><small>{acceptsTradrDelivery ? 'Buyers can choose an approved tradR. agent for new orders.' : 'New orders will use seller-managed delivery.'} Existing orders keep their original delivery method.</small></div><button type="button" role="switch" aria-checked={acceptsTradrDelivery} disabled={deliveryPreferenceBusy} className={acceptsTradrDelivery ? 'theme-switch is-on' : 'theme-switch'} onClick={() => void updateDeliveryPreference(!acceptsTradrDelivery)} aria-label="Allow tradR agent delivery"><span/></button></section>
+    <section className="seller-delivery-preference"><div><b>tradR. agent delivery</b><small>{acceptsTradrDelivery ? 'You can choose tradR. Errand or seller-managed delivery separately when accepting each order.' : 'Only seller-managed delivery is available when accepting orders.'} This setting controls whether Errand can be offered.</small></div><button type="button" role="switch" aria-checked={acceptsTradrDelivery} disabled={deliveryPreferenceBusy} className={acceptsTradrDelivery ? 'theme-switch is-on' : 'theme-switch'} onClick={() => void updateDeliveryPreference(!acceptsTradrDelivery)} aria-label="Allow tradR agent delivery"><span/></button></section>
     <div className="seller-orders-summary"><article><span>ALL ORDERS</span><b>{orders.length}</b></article><article><span>NEED YOUR ATTENTION</span><b>{newCount}</b></article><article><span>SELLER PROCEEDS</span><b>{money(orders.filter(order => !['cancelled', 'refunded'].includes(order.order_status)).reduce((sum, order) => sum + Number(order.seller_net_kobo), 0))}</b></article></div>
     <div className="seller-orders-filters" aria-label="Filter orders">{(['all', 'new', 'active', 'done'] as const).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value === 'all' ? 'All' : value === 'new' ? `New${newCount ? ` · ${newCount}` : ''}` : value === 'active' ? 'In progress' : 'Completed'}</button>)}</div>
     {loading ? <div className="seller-orders-empty">Loading your paid orders…</div> : visibleOrders.length ? <div className="seller-orders-list">{visibleOrders.map(order => {
@@ -194,14 +201,15 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
         <button type="button" className="seller-order-chat-button" onClick={() => onOpenChat(order.id)}>Message buyer <span>↗</span></button>
         <div className="seller-order-items">{order.order_items.map(item => <div className="seller-order-item" key={item.id}>{item.image_snapshot ? <img src={item.image_snapshot} alt=""/> : <span className="seller-order-item-placeholder">t.</span>}<span><b>{item.title_snapshot}</b><small>Qty {item.quantity} · {money(Number(item.unit_price_kobo))} each</small></span><strong>{money(Number(item.line_subtotal_kobo))}</strong></div>)}</div>
         <div className="seller-order-buyer"><b>{buyer.name || 'Buyer'}</b>{buyer.phone && <a href={`tel:${buyer.phone}`}>{buyer.phone}</a>}{buyer.email && <small>{buyer.email}</small>}</div>
-        {order.delivery_method === 'tradr' ? <div className="seller-order-delivery"><b>tradR agent delivery · ₦1,000 paid by buyer</b><span>{order.delivery_address_snapshot?.address || 'Delivery address saved with order'}</span>{order.order_status === 'ready_for_handover' && <small>Open to approved delivery agents. The first one to accept gets the job.</small>}</div> : <div className="seller-order-delivery"><b>Seller-arranged handover</b><span>No tradR delivery fee was charged.</span></div>}
+        {order.order_status === 'pending_seller_confirmation' && <div className="seller-order-delivery-choice"><b>Choose delivery for this order</b><label><input type="radio" name={'delivery-' + order.id} checked={(deliveryChoices[order.id] ?? 'seller') === 'seller'} onChange={() => setDeliveryChoices(current => ({ ...current, [order.id]: 'seller' }))}/> Seller-managed delivery <small>Arrange delivery or collection directly with the buyer.</small></label>{acceptsTradrDelivery && <label className={!buyer.delivery_address?.trim() ? 'is-disabled' : ''}><input type="radio" name={'delivery-' + order.id} checked={deliveryChoices[order.id] === 'tradr' && !!buyer.delivery_address?.trim()} disabled={!buyer.delivery_address?.trim()} onChange={() => setDeliveryChoices(current => ({ ...current, [order.id]: 'tradr' }))}/> tradR. Errand delivery <small>₦1,000 deducted from your seller proceeds. Buyer pays no delivery fee.</small></label>}{buyer.delivery_address?.trim() && <small className="field-hint">Buyer’s delivery address: {buyer.delivery_address}</small>}{acceptsTradrDelivery && !buyer.delivery_address?.trim() && <small className="field-hint">The buyer did not provide a delivery address, so Errand cannot be selected for this order.</small>}{!acceptsTradrDelivery && <small className="field-hint">Enable tradR. Errand delivery above if you want it available as an option.</small>}</div>}
+        {order.order_status !== 'pending_seller_confirmation' && (order.delivery_method === 'tradr' ? <div className="seller-order-delivery"><b>tradR. Errand delivery · ₦1,000 deducted from your proceeds</b><span>{order.delivery_address_snapshot?.address || 'Delivery address saved with order'}</span>{order.order_status === 'ready_for_handover' && <small>Open to approved delivery agents. The first one to accept gets the job.</small>}</div> : <div className="seller-order-delivery"><b>Seller-managed delivery</b><span>{order.delivery_address_snapshot?.address || 'Arrange delivery or collection directly with the buyer.'}</span><small>No tradR Errand fee was deducted.</small></div>)}
         {order.buyer_note && <div className="seller-order-note"><b>Buyer’s note</b><span>{order.buyer_note}</span></div>}
-        <div className="seller-order-finance"><span>Items total <b>{money(Number(order.items_subtotal_kobo))}</b></span><span>tradR commission (5%) <b>−{money(Number(order.marketplace_commission_kobo))}</b></span><span className="seller-order-net">Your sale proceeds <b>{money(Number(order.seller_net_kobo))}</b></span></div>
+        <div className="seller-order-finance"><span>Items total <b>{money(Number(order.items_subtotal_kobo))}</b></span><span>tradR commission (5%) <b>−{money(Number(order.marketplace_commission_kobo))}</b></span>{order.delivery_method === 'tradr' && <span>tradR Errand fee (seller-paid) <b>−{money(Number(order.delivery_fee_kobo))}</b></span>}<span className="seller-order-net">Your sale proceeds <b>{money(Number(order.seller_net_kobo))}</b></span></div>
         {action && <button type="button" className="seller-order-action" disabled={busyId === order.id} onClick={() => void updateStatus(order)}>{busyId === order.id ? 'Updating…' : action.label} <span>↗</span></button>}
         {order.delivery_method === 'seller' && order.order_status === 'dispatched' && <div className="delivery-agent-verify seller-handover-verify"><label>Buyer’s 8-character handover code<input value={handoverCodes[order.id] || ''} onChange={event => setHandoverCodes(current => ({ ...current, [order.id]: event.target.value.toUpperCase().slice(0, 8) }))} autoComplete="off" maxLength={8} placeholder="Enter code" /></label><button type="button" className="seller-order-action" disabled={!!busyId || (handoverCodes[order.id] || '').length !== 8} onClick={() => void verifySellerHandover(order)}>{busyId === order.id ? 'Verifying…' : 'Verify handover'} <span>↗</span></button></div>}
         {order.delivery_method === 'tradr' && order.order_status === 'ready_for_handover' && <><p className="seller-order-agent-note">Your part is done. The delivery is open to approved agents. The first one to accept gets it.</p><button type="button" className="seller-order-action seller-order-alert-retry" disabled={!!busyId} onClick={() => void resendAgentAlert(order)}>{busyId === order.id ? 'Sending alert…' : 'Resend agent alert'} <span>↗</span></button></>}
       </article>
     })}</div> : <div className="seller-orders-empty"><b>{filter === 'new' ? 'No new orders.' : filter === 'active' ? 'Nothing being processed.' : filter === 'done' ? 'No completed orders yet.' : 'Your first order will appear here.'}</b><p>When a buyer completes payment, their order and the items they purchased will show up here.</p></div>}
-    <small className="seller-orders-footnote">Sale proceeds are recorded in your tradR. seller balance. They are not automatically transferred to your bank yet. The ₦1,000 tradR agent delivery fee is paid by the buyer and is not deducted from your sale proceeds.</small>
+    <small className="seller-orders-footnote">Sale proceeds are recorded in your tradR. seller balance. They are not automatically transferred to your bank yet. If you select tradR. Errand when accepting an order, its ₦1,000 fee is deducted from your seller proceeds. Buyers are not charged this fee.</small>
   </section>
 }

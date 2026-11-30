@@ -38,14 +38,17 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const cartId = typeof body.cart_id === "string" ? body.cart_id : "";
     const idempotencyKey = typeof body.idempotency_key === "string" ? body.idempotency_key : "";
-    const deliveryMethod = body.delivery_method === "tradr" ? "tradr" : body.delivery_method === "seller" ? "seller" : "";
-    const buyerContact = body.buyer_contact && typeof body.buyer_contact === "object"
-      ? { ...body.buyer_contact, email: user.email }
+    // Delivery is selected by the seller when accepting the paid order, never by the buyer.
+    const deliveryMethod = "seller";
+    const rawBuyerContact = body.buyer_contact && typeof body.buyer_contact === "object" ? body.buyer_contact : null;
+    const rawDeliveryAddress = typeof body.delivery_address === "string" ? body.delivery_address.trim().slice(0, 500) : "";
+    const buyerContact = rawBuyerContact
+      ? { ...rawBuyerContact, email: user.email, delivery_address: rawDeliveryAddress }
       : null;
-    const deliveryAddress = body.delivery_address && typeof body.delivery_address === "object" ? body.delivery_address : null;
+    const deliveryAddress = null;
     const buyerNote = typeof body.buyer_note === "string" ? body.buyer_note.slice(0, 1000) : null;
     if (!cartId || !deliveryMethod || !buyerContact || idempotencyKey.length < 16 || idempotencyKey.length > 128) {
-      return respond({ error: "Complete your contact and delivery details before checkout." }, 400);
+      return respond({ error: "Complete your contact details before checkout." }, 400);
     }
 
     const proposedReference = `tradr_order_${crypto.randomUUID().replaceAll("-", "")}`;

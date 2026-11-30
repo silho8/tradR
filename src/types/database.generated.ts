@@ -335,14 +335,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "accepted_at": string | null,"buyer_contact_snapshot": NonNullable<Json>,"buyer_id": string,"buyer_note": string | null,"buyer_total_kobo": number,"cancelled_at": string | null,"checkout_idempotency_key": string,"completed_at": string | null,"created_at": string,"currency": string,"delivery_address_snapshot": Json | null,"delivery_fee_kobo": number,"delivery_method": string,"id": string,"inventory_released_at": string | null,"items_subtotal_kobo": number,"marketplace_commission_kobo": number,"order_status": string,"payment_processor_fee_kobo": number,"payment_status": string,"public_order_number": string,"seller_net_kobo": number,"updated_at": string,"vendor_id": string
+                    "accepted_at": string | null,"buyer_contact_snapshot": NonNullable<Json>,"buyer_id": string,"buyer_note": string | null,"buyer_total_kobo": number,"cancelled_at": string | null,"checkout_idempotency_key": string,"completed_at": string | null,"created_at": string,"currency": string,"delivery_address_snapshot": Json | null,"delivery_fee_kobo": number,"delivery_fee_payer": string,"delivery_method": string,"id": string,"inventory_released_at": string | null,"items_subtotal_kobo": number,"marketplace_commission_kobo": number,"order_status": string,"payment_processor_fee_kobo": number,"payment_status": string,"public_order_number": string,"seller_net_kobo": number,"updated_at": string,"vendor_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"buyer_contact_snapshot": NonNullable<Json>,"buyer_id": string,"buyer_note"?: string | null,"buyer_total_kobo": number,"cancelled_at"?: string | null,"checkout_idempotency_key": string,"completed_at"?: string | null,"created_at"?: string,"currency"?: string,"delivery_address_snapshot"?: Json | null,"delivery_fee_kobo"?: number,"delivery_method": string,"id"?: string,"inventory_released_at"?: string | null,"items_subtotal_kobo": number,"marketplace_commission_kobo"?: number,"order_status"?: string,"payment_processor_fee_kobo"?: number,"payment_status"?: string,"public_order_number": string,"seller_net_kobo": number,"updated_at"?: string,"vendor_id": string
+                    "accepted_at"?: string | null,"buyer_contact_snapshot": NonNullable<Json>,"buyer_id": string,"buyer_note"?: string | null,"buyer_total_kobo": number,"cancelled_at"?: string | null,"checkout_idempotency_key": string,"completed_at"?: string | null,"created_at"?: string,"currency"?: string,"delivery_address_snapshot"?: Json | null,"delivery_fee_kobo"?: number,"delivery_fee_payer"?: string,"delivery_method": string,"id"?: string,"inventory_released_at"?: string | null,"items_subtotal_kobo": number,"marketplace_commission_kobo"?: number,"order_status"?: string,"payment_processor_fee_kobo"?: number,"payment_status"?: string,"public_order_number": string,"seller_net_kobo": number,"updated_at"?: string,"vendor_id": string
                   }
                   Update: {
-                    "accepted_at"?: string | null,"buyer_contact_snapshot"?: NonNullable<Json>,"buyer_id"?: string,"buyer_note"?: string | null,"buyer_total_kobo"?: number,"cancelled_at"?: string | null,"checkout_idempotency_key"?: string,"completed_at"?: string | null,"created_at"?: string,"currency"?: string,"delivery_address_snapshot"?: Json | null,"delivery_fee_kobo"?: number,"delivery_method"?: string,"id"?: string,"inventory_released_at"?: string | null,"items_subtotal_kobo"?: number,"marketplace_commission_kobo"?: number,"order_status"?: string,"payment_processor_fee_kobo"?: number,"payment_status"?: string,"public_order_number"?: string,"seller_net_kobo"?: number,"updated_at"?: string,"vendor_id"?: string
+                    "accepted_at"?: string | null,"buyer_contact_snapshot"?: NonNullable<Json>,"buyer_id"?: string,"buyer_note"?: string | null,"buyer_total_kobo"?: number,"cancelled_at"?: string | null,"checkout_idempotency_key"?: string,"completed_at"?: string | null,"created_at"?: string,"currency"?: string,"delivery_address_snapshot"?: Json | null,"delivery_fee_kobo"?: number,"delivery_fee_payer"?: string,"delivery_method"?: string,"id"?: string,"inventory_released_at"?: string | null,"items_subtotal_kobo"?: number,"marketplace_commission_kobo"?: number,"order_status"?: string,"payment_processor_fee_kobo"?: number,"payment_status"?: string,"public_order_number"?: string,"seller_net_kobo"?: number,"updated_at"?: string,"vendor_id"?: string
                   }
                   Relationships: [
                     {
@@ -703,6 +703,9 @@ isOneToOne: true
 { Args: { "p_category"?: string,"p_limit"?: number,"p_max_price"?: number,"p_min_price"?: number,"p_offset"?: number,"p_search"?: string,"p_sort"?: string }; Returns: {
               "category": string,"created_at": string,"description": string,"id": string,"image_urls": (string)[],"price_ngn": number,"relevance": number,"stock_quantity": number,"title": string,"total_count": number,"vendor": Json
             }[]
+                           },
+"seller_accept_order":
+{ Args: { "p_delivery_method": string,"p_order_id": string }; Returns: Json
                            },
 "seller_update_order_status":
 { Args: { "p_next_status": string,"p_order_id": string,"p_public_message"?: string }; Returns: Json
