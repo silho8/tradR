@@ -1423,3 +1423,122 @@
 .admin-delivery-operation .admin-actions select{min-width:220px;max-width:100%;padding:10px 12px;border:1px solid var(--line,#dce2e7);border-radius:10px;background:var(--surface,#fff);color:inherit}
 .seller-handover-verify{margin-top:12px}
 .buyer-order-code-panel{margin-top:12px}
+
+/* ==========================================================================
+   tradR. design system v2 · tokens + app shell
+   Presentation-only layer. Sits after every earlier rule so it can refine
+   them without touching markup, state or behaviour.
+   ========================================================================== */
+:root{
+  --tr-radius-sm:8px;--tr-radius-md:12px;--tr-radius-lg:18px;--tr-radius-xl:24px;--tr-radius-pill:999px;
+  --tr-space-1:4px;--tr-space-2:8px;--tr-space-3:12px;--tr-space-4:16px;--tr-space-5:24px;--tr-space-6:32px;
+  --tr-glass-bg:rgba(247,248,244,.74);
+  --tr-glass-strong:rgba(255,255,255,.86);
+  --tr-glass-border:rgba(16,42,67,.09);
+  --tr-surface:#fff;--tr-surface-2:#fbfcf8;
+  --tr-text:#102a43;--tr-text-2:#43596a;--tr-text-3:#697a85;
+  --tr-shadow-1:0 1px 2px rgba(16,42,67,.05),0 2px 8px rgba(16,42,67,.04);
+  --tr-shadow-2:0 4px 14px rgba(16,42,67,.07),0 14px 34px rgba(16,42,67,.06);
+  --tr-shadow-3:0 18px 50px rgba(16,42,67,.16);
+  --tr-ring:0 0 0 3px rgba(200,241,105,.55);
+  --tr-ease:cubic-bezier(.2,.7,.2,1);
+  --tr-ok-bg:#e6f4d0;--tr-ok-fg:#3d5a12;
+  --tr-warn-bg:#fdf0cf;--tr-warn-fg:#7a5400;
+  --tr-danger-bg:#fde4e1;--tr-danger-fg:#9b2c22;
+  --tr-info-bg:#dfeaf6;--tr-info-fg:#1d4b78;
+  --tr-neutral-bg:#eceee9;--tr-neutral-fg:#4a5a63;
+}
+.theme-dark{
+  --tr-glass-bg:rgba(17,26,34,.74);
+  --tr-glass-strong:rgba(30,43,54,.88);
+  --tr-glass-border:rgba(160,185,200,.16);
+  --tr-surface:#17232d;--tr-surface-2:#1c2a35;
+  --tr-text:#e4edf1;--tr-text-2:#b7c5cc;--tr-text-3:#a7b5bc;
+  --tr-shadow-1:0 1px 2px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.18);
+  --tr-shadow-2:0 4px 14px rgba(0,0,0,.28),0 14px 34px rgba(0,0,0,.24);
+  --tr-shadow-3:0 18px 50px rgba(0,0,0,.5);
+  --tr-ring:0 0 0 3px rgba(200,241,105,.4);
+  --tr-ok-bg:#25381a;--tr-ok-fg:#bfe68a;
+  --tr-warn-bg:#3b2f12;--tr-warn-fg:#f1cf7a;
+  --tr-danger-bg:#3d1f1c;--tr-danger-fg:#f4a79f;
+  --tr-info-bg:#1b3248;--tr-info-fg:#9cc7ef;
+  --tr-neutral-bg:#243541;--tr-neutral-fg:#b7c5cc;
+}
+
+/* Keyboard focus: visible on every control, never on mouse/touch taps */
+button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus-visible,[role="switch"]:focus-visible{
+  outline:2px solid var(--navy);outline-offset:2px
+}
+.theme-dark button:focus-visible,.theme-dark a:focus-visible,.theme-dark summary:focus-visible,.theme-dark [role="button"]:focus-visible,.theme-dark [role="switch"]:focus-visible{
+  outline-color:var(--lime)
+}
+
+/* Header · tablet and desktop */
+@media(min-width:601px){
+  .site-header{
+    position:sticky;top:0;z-index:20;
+    background:var(--tr-glass-bg);
+    -webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px);
+    border-bottom:1px solid var(--tr-glass-border);
+    box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 6px 24px rgba(16,42,67,.04);
+    gap:clamp(14px,2vw,28px)
+  }
+  .header-search{
+    height:44px;border-radius:var(--tr-radius-md);
+    background:var(--tr-glass-strong);border-color:var(--tr-glass-border);
+    transition:border-color .2s var(--tr-ease),box-shadow .2s var(--tr-ease)
+  }
+  .header-search:hover{border-color:rgba(16,42,67,.26);box-shadow:var(--tr-shadow-1)}
+  .header-search kbd{border-radius:6px;border-color:var(--tr-glass-border)}
+  .header-actions{flex-wrap:nowrap;min-width:0}
+  .nav-link,.login-button{
+    padding:8px 11px;border-radius:var(--tr-radius-pill);
+    font-weight:600;color:var(--tr-text-2);cursor:pointer;
+    transition:background-color .18s var(--tr-ease),color .18s var(--tr-ease)
+  }
+  .nav-link:hover,.login-button:hover{background:rgba(16,42,67,.065);color:var(--tr-text)}
+  .login-button{
+    border:1px solid var(--tr-glass-border);background:var(--tr-glass-strong);
+    color:var(--tr-text);font-weight:700;padding:9px 15px
+  }
+  .shop-nav-button,.sell-button{
+    border-radius:var(--tr-radius-pill);
+    transition:transform .18s var(--tr-ease),box-shadow .18s var(--tr-ease),background-color .18s var(--tr-ease)
+  }
+  .shop-nav-button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(16,42,67,.2)}
+  .sell-button{font-weight:800;box-shadow:0 6px 18px rgba(142,174,63,.28)}
+  .sell-button:hover{box-shadow:0 10px 24px rgba(142,174,63,.34)}
+  .theme-dark .site-header{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 24px rgba(0,0,0,.25)}
+  .theme-dark .nav-link:hover,.theme-dark .login-button:hover{background:rgba(255,255,255,.08);color:var(--tr-text)}
+  .theme-dark .nav-link,.theme-dark .login-button{color:var(--tr-text-2)}
+  .theme-dark .login-button{color:var(--tr-text)}
+}
+/* Between tablet and wide desktop the header carries many actions: tighten, don't hide */
+@media(min-width:821px) and (max-width:1240px){
+  .header-actions{gap:2px}
+  .header-actions .nav-link{padding:8px 7px;font-size:11.5px}
+  .header-actions .login-button{padding:8px 11px;font-size:11.5px}
+  .shop-nav-button{padding:9px 12px;font-size:11.5px}
+  .site-header{padding-inline:clamp(14px,2.4vw,28px);gap:12px}
+  .header-location{display:none}
+  .header-search{min-width:140px}
+  .header-search kbd{display:none}
+  /* "Account" and "Settings" open the same panel, so the duplicate label is dropped here only */
+  .header-actions .account-nav-link{display:none}
+}
+@media(min-width:1241px) and (max-width:1440px){
+  .header-search{max-width:300px}
+}
+
+/* Mobile readability: announcement bar and bottom-nav labels were 7-8px */
+@media(max-width:600px){
+  .announcement{font-size:9px;letter-spacing:.06em}
+  .mobile-bottom-nav button{font-size:10px;font-weight:600}
+}
+
+@media(prefers-reduced-transparency:reduce){
+  .site-header{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-link,.login-button,.shop-nav-button,.sell-button,.header-search{transition:none!important}
+}
