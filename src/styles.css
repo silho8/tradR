@@ -1542,3 +1542,204 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 @media(prefers-reduced-motion:reduce){
   .nav-link,.login-button,.shop-nav-button,.sell-button,.header-search{transition:none!important}
 }
+
+/* ==========================================================================
+   tradR. visual finish · marketplace, operations and Errand
+   Presentation-only overrides. Existing components, handlers and data flow
+   remain untouched.
+   ========================================================================== */
+:root{
+  --tr-card-radius:16px;
+  --tr-card-border:rgba(16,42,67,.085);
+  --tr-card-shadow:0 3px 14px rgba(16,42,67,.045),0 14px 34px rgba(16,42,67,.035);
+}
+
+/* Marketplace: give listings a consistent, deliberate card surface. */
+.listing-card{
+  padding:0 0 13px;border:1px solid transparent;border-radius:var(--tr-card-radius);
+  overflow:hidden;transition:transform .22s var(--tr-ease),border-color .22s var(--tr-ease),box-shadow .22s var(--tr-ease),background .22s var(--tr-ease)
+}
+.listing-card:hover{transform:translateY(-4px);border-color:var(--tr-card-border);background:#fff;box-shadow:var(--tr-card-shadow)}
+.listing-image-button{border-radius:calc(var(--tr-card-radius) - 1px);aspect-ratio:1/1.04;background:#edf0e8}
+.listing-image{transition:transform .65s var(--tr-ease)}
+.listing-badge{font-size:9px;padding:7px 10px;border-radius:999px;box-shadow:0 2px 10px #102a4312}
+.favorite-button{width:36px;height:36px;top:11px;right:11px;backdrop-filter:blur(12px);background:rgba(255,255,255,.92);transition:transform .18s var(--tr-ease),color .18s}
+.favorite-button:hover{transform:scale(1.07)}
+.listing-card-content{padding:0 13px}
+.listing-meta{font-size:9px;letter-spacing:.08em;margin-top:12px;gap:8px}
+.listing-meta b{font-size:10px}
+.listing-title{font-size:clamp(14px,1.2vw,16px);line-height:1.38;min-height:2.7em;margin-top:7px}
+.listing-vendor{font-size:10px;margin-top:9px;min-width:0}
+.listing-vendor>span:last-child{white-space:nowrap}
+.vendor-avatar{overflow:hidden}
+.vendor-avatar img{width:100%;height:100%;object-fit:cover}
+.listing-bottom{margin-top:12px;padding-top:11px;gap:8px}
+.listing-bottom strong{font-size:clamp(14px,1.2vw,17px);white-space:nowrap}
+.listing-bottom .card-cart-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:58%;padding:8px 10px;border:1px solid #e2e9d9;border-radius:999px;background:#f8faF4;color:#344b25;font-size:10px;font-weight:800;white-space:nowrap}
+.listing-bottom .card-cart-button:hover:not(:disabled){background:var(--lime);border-color:var(--lime)}
+.listing-bottom .card-cart-button:disabled{opacity:.55}
+.stock-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:999px;background:#edf5df;color:#59772a;font-size:9px!important;letter-spacing:.02em}
+.stock-pill.sold-out{background:#fce9e6;color:#a3443a}
+.detail-modal{border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.5);box-shadow:var(--tr-shadow-3)}
+.detail-image-stage{overflow:hidden;background:#edf0e8}
+.detail-content{gap:5px}
+.detail-content h2{font-size:clamp(25px,3vw,34px);line-height:1.08}
+.detail-price{font-size:clamp(23px,2.5vw,29px);font-weight:800}
+.detail-content>p{font-size:13px;line-height:1.75}
+.detail-seller{padding:12px;border:1px solid var(--tr-card-border);border-radius:13px;background:#fff;width:100%}
+.add-to-cart-button{border-radius:999px;box-shadow:0 8px 20px rgba(142,174,63,.2)}
+.report-seller-button{font-size:11px}
+.empty-state{border-radius:18px;background:rgba(255,255,255,.62)}
+.category-pill{border-radius:999px;padding:11px 16px}
+.market-toolbar{border-color:rgba(16,42,67,.1)}
+.outline-button,.filter-button{border-radius:999px}
+
+/* Tablet navigation: retain every existing destination at widths where the
+   desktop links no longer fit and the phone navigation is normally hidden. */
+@media(min-width:601px) and (max-width:820px){
+  .site-header{height:72px;padding-inline:18px;gap:12px}
+  .site-header .brand-mark{width:32px;height:32px;font-size:24px}
+  .site-header .brand-word{font-size:21px}
+  .header-location{display:none}
+  .header-search{min-width:0;flex:1;height:40px}
+  .header-search kbd{display:none}
+  .header-actions{display:none}
+  .mobile-bottom-nav{
+    position:fixed;display:flex;z-index:35;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);width:min(calc(100% - 28px),620px);height:68px;
+    padding:7px 10px;align-items:stretch;justify-content:space-around;gap:4px;
+    border:1px solid rgba(16,42,67,.1);border-radius:20px;
+    background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+    box-shadow:0 12px 36px rgba(16,42,67,.16)
+  }
+  .mobile-bottom-nav button{position:relative;display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;background:transparent;color:#71808a;font-size:10px;font-weight:650;white-space:nowrap}
+  .mobile-bottom-nav button.active{background:#f0f5e5;color:#36521d}
+  .mobile-bottom-nav button.active svg{color:#6e922d}
+  .mobile-bottom-nav button sup{position:absolute;top:4px;right:calc(50% - 20px);min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:#c8f169;color:#102a43;font-size:9px}
+  .app-shell{padding-bottom:92px}
+  .site-footer{margin-bottom:88px}
+  .hero{padding-top:52px;min-height:460px}
+  .listing-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+}
+@media(min-width:821px) and (max-width:1100px){
+  .site-header{gap:10px;padding-inline:16px}
+  .brand-word{font-size:21px}
+  .header-search{flex-basis:150px;min-width:120px}
+  .header-actions{gap:0}
+  .header-actions .nav-link{padding-inline:6px;font-size:10.5px}
+  .header-actions .login-button{padding:8px 9px;font-size:10.5px}
+  .shop-nav-button{padding:9px 10px;font-size:10.5px}
+  .sell-button{padding:10px 12px;font-size:10.5px}
+}
+@media(min-width:1101px) and (max-width:1240px){
+  .header-search{max-width:230px}
+  .header-actions{gap:1px}
+}
+
+/* Admin: refined command-centre layout, clearer hierarchy and calmer density. */
+.admin-route-backdrop{background:#edf2ee!important;background-image:radial-gradient(ellipse at 12% 0%,rgba(200,241,105,.2),transparent 38%),linear-gradient(135deg,#edf2ee,#e8eef1)!important}
+.admin-route-backdrop .admin-workspace{
+  background:#f7f9f7;border:1px solid rgba(16,42,67,.09);box-shadow:0 24px 80px rgba(16,42,67,.1)
+}
+.admin-workspace{color:#183247}
+.admin-sidebar{background:linear-gradient(165deg,#102a43 0%,#15374e 100%);color:#eaf1ef;border-right:1px solid rgba(255,255,255,.08)}
+.admin-brand{padding-bottom:23px;border-bottom:1px solid rgba(255,255,255,.12)}
+.admin-brand-mark{border-radius:12px;box-shadow:0 5px 16px rgba(0,0,0,.15)}
+.admin-sidebar-label{margin-top:22px;color:#9fb2bd;font-size:9px;letter-spacing:.16em}
+.admin-sidebar .admin-tabs{gap:7px;margin-top:12px}
+.admin-sidebar .admin-tabs button{min-height:45px;border:1px solid transparent;border-radius:12px;color:#c6d3d8;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.admin-sidebar .admin-tabs button:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(2px)}
+.admin-sidebar .admin-tabs button.active{background:rgba(200,241,105,.13);border-color:rgba(200,241,105,.25);color:#eaffc5;box-shadow:inset 3px 0 #c8f169}
+.admin-nav-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.08);font-size:14px}
+.admin-nav-count{border-radius:999px;background:rgba(255,255,255,.1);color:#e6eeee}
+.admin-sidebar .admin-tabs button.active .admin-nav-count{background:#c8f169;color:#183247}
+.admin-sidebar-footer{color:#9fb2bd;line-height:1.7}
+.admin-main{background:linear-gradient(180deg,#f9fbf9 0%,#f4f7f5 100%)}
+.admin-main-header{padding-bottom:18px;border-bottom:1px solid #e2e9e4}
+.admin-main-header .eyebrow{color:#829548;letter-spacing:.16em}
+.admin-main-header h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;color:#102a43}
+.admin-main-header p{font-size:12px;color:#6b7d82}
+.admin-user-pill{border:1px solid #e1e9e3;border-radius:999px;background:#fff;padding:10px 13px;color:#52666d}
+.admin-close{border:1px solid #e0e8e2;border-radius:12px;background:#fff;transition:background .18s,transform .18s}
+.admin-close:hover{background:#f0f5e6;transform:rotate(4deg)}
+.admin-metrics{gap:13px;margin:22px 0}
+.admin-metrics article{position:relative;overflow:hidden;min-height:112px;padding:18px;border:1px solid #e4ebe5;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfcfa);box-shadow:0 3px 12px rgba(16,42,67,.035)}
+.admin-metrics article:after{content:"";position:absolute;width:74px;height:74px;right:-25px;top:-28px;border-radius:50%;background:rgba(200,241,105,.17)}
+.admin-metrics article span{font-size:9px;letter-spacing:.11em;color:#71838a}
+.admin-metrics article b{font-size:30px;letter-spacing:-.05em;color:#102a43}
+.admin-metrics article small{font-size:10px;color:#819096}
+.admin-main .admin-queue{gap:14px}
+.admin-item,.admin-main .admin-item{border:1px solid #e2eae4;border-radius:16px;background:#fff;box-shadow:0 3px 14px rgba(16,42,67,.035);padding:17px}
+.admin-item-heading{gap:12px}
+.admin-item-heading b{font-size:14px;color:#17364a}
+.admin-item-heading small{font-size:11px;line-height:1.5;color:#75858a}
+.admin-notice,.admin-error{border-radius:12px;padding:13px 15px;line-height:1.55}
+.admin-main button:not(.admin-close):not(.admin-tabs button){border-radius:9px}
+.admin-main input,.admin-main select,.admin-main textarea{border-radius:9px!important;border-color:#dce6df!important;background:#fff}
+.admin-main .admin-footer{border-color:#e1e9e3}
+.admin-main .dashboard-empty{border:1px dashed #d6e1d8;border-radius:15px;background:#fbfcfa;padding:22px}
+.admin-main .admin-support-chat{border:1px solid #e1e9e3;border-radius:15px;background:#fff}
+@media(max-width:900px){
+  .admin-workspace{grid-template-columns:190px minmax(0,1fr);border-radius:18px}
+  .admin-main{padding:23px 19px 16px}
+}
+@media(max-width:650px){
+  .admin-route-backdrop .admin-workspace{background:#f6f8f6}
+  .admin-route-backdrop .admin-sidebar{background:#102a43}
+  .admin-sidebar .admin-tabs button{border:1px solid rgba(255,255,255,.08);border-radius:999px}
+  .admin-sidebar .admin-tabs button.active{box-shadow:inset 0 -2px #c8f169}
+  .admin-main-header h2{font-size:22px}
+  .admin-metrics article{min-height:92px}
+  .admin-main .admin-item,.admin-item{padding:13px;border-radius:13px}
+}
+
+/* Errand: distinct delivery-operations identity, still unmistakably tradR. */
+.delivery-agent-standalone{
+  background:#edf2ee;
+  background-image:radial-gradient(ellipse at 88% 8%,rgba(200,241,105,.25),transparent 34%),linear-gradient(135deg,#edf2ee,#e7eef0);
+}
+.delivery-agent-page{
+  width:min(100%,820px);border:1px solid rgba(16,42,67,.09);border-radius:24px;
+  background:rgba(255,255,255,.94);box-shadow:0 26px 90px rgba(16,42,67,.1);
+}
+.delivery-agent-page:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#102a43 0%,#102a43 68%,#c8f169 68%,#c8f169 100%)}
+.delivery-agent-page .modal-brand-mark{width:48px;height:48px;border-radius:14px;box-shadow:0 8px 20px rgba(16,42,67,.15)}
+.delivery-agent-page .eyebrow{color:#718b3b;letter-spacing:.15em}
+.delivery-agent-page h2{max-width:620px;font-size:clamp(34px,5.5vw,58px);color:#102a43;letter-spacing:-.06em}
+.delivery-agent-page>p{max-width:610px;font-size:14px;line-height:1.75;color:#687a80}
+.delivery-agent-page .delivery-agent-application{max-width:620px;padding:21px;border:1px solid #e4ebe5;border-radius:17px;background:#fbfcfa}
+.delivery-agent-page .delivery-agent-application label{font-size:11px;font-weight:750;color:#415965}
+.delivery-agent-page .delivery-agent-application input,.delivery-agent-page .delivery-agent-application select,.delivery-agent-page .delivery-agent-application textarea{min-height:44px;border:1px solid #dce6df;border-radius:10px;background:#fff;padding:11px 13px;color:#17364a}
+.delivery-agent-page .delivery-agent-application input[type=file]{padding:9px;background:#f7faf6}
+.delivery-agent-page .delivery-agent-application button,.delivery-agent-page .delivery-agent-confirmation button{border-radius:999px}
+.delivery-agent-page .delivery-agent-jobs{padding-top:18px;border-top:1px solid #e5ece6}
+.delivery-agent-page .seller-orders-summary{gap:12px}
+.delivery-agent-page .seller-orders-summary article{border:1px solid #e2eae4;border-radius:16px;background:linear-gradient(145deg,#fff,#f8faf6);padding:17px;box-shadow:0 4px 14px rgba(16,42,67,.04)}
+.delivery-agent-page .seller-orders-summary article span{font-size:9px;letter-spacing:.13em;color:#72848a}
+.delivery-agent-page .seller-orders-summary article b{font-size:30px;color:#102a43}
+.delivery-agent-page .delivery-agent-task-list{display:grid;gap:13px}
+.delivery-agent-page .delivery-open-job,.delivery-agent-page .seller-order-card{border:1px solid #e1e9e3;border-radius:16px;background:#fff;padding:17px;box-shadow:0 4px 16px rgba(16,42,67,.035)}
+.delivery-agent-page .seller-order-top{gap:12px;padding-bottom:12px;border-bottom:1px solid #edf1ed}
+.delivery-agent-page .seller-order-number{font-size:12px;font-weight:850;letter-spacing:.08em;color:#6e8b35}
+.delivery-agent-page .seller-order-status{border-radius:999px;background:#eff6df;color:#58762c;padding:6px 9px;font-size:9px;font-weight:850;letter-spacing:.08em}
+.delivery-agent-page .delivery-agent-confirmation{border-radius:19px;box-shadow:0 6px 24px rgba(16,42,67,.05)}
+.delivery-agent-page .delivery-agent-confirmation-icon{box-shadow:0 0 0 7px #eff6e6}
+.delivery-agent-page .delivery-agent-confirmation-details{border:1px solid #e4ebe5;border-radius:13px;background:#f7faf6}
+@media(max-width:600px){
+  .delivery-agent-standalone{background:#f3f6f2}
+  .delivery-agent-page{padding:calc(66px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));background:#fff}
+  .delivery-agent-page:before{border-radius:0}
+  .delivery-agent-page .delivery-agent-application{padding:15px}
+  .delivery-agent-page .delivery-agent-task-list{gap:10px}
+  .delivery-agent-page .delivery-open-job,.delivery-agent-page .seller-order-card{padding:13px}
+}
+
+/* Shared polish and accessibility safeguards. */
+button,a,.category-pill,.listing-card,.admin-sidebar .admin-tabs button{ -webkit-tap-highlight-color:transparent }
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #7da92b;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .listing-card,.listing-image,.favorite-button,.admin-sidebar .admin-tabs button,.admin-close{transition:none!important;animation:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .mobile-bottom-nav,.site-header{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
