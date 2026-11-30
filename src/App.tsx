@@ -606,19 +606,19 @@ export default function App() {
     setBusy(true)
     try {
       if (authMode === 'signup') {
-        const { data, error } = await db.auth.signUp({ email, password, options: { data: { display_name: name.trim(), account_type: accountType, whatsapp_phone: whatsappPhone.trim(), whatsapp_opt_in: whatsappOptIn, whatsapp_opt_in_at: new Date().toISOString() }, emailRedirectTo: 'https://www.tradrr.store/auth/confirmed' } })
+        const { data, error } = await db.auth.signUp({ email, password, options: { data: { display_name: name.trim(), account_type: accountType, whatsapp_phone: whatsappPhone.trim(), whatsapp_opt_in: whatsappOptIn, whatsapp_opt_in_at: new Date().toISOString() }, emailRedirectTo: (isErrandAppRoute() ? 'https://errand.tradrr.store' : 'https://www.tradrr.store') + '/auth/confirmed' } })
         if (error) throw error
         if (data.session) {
           setAuthOpen(false)
-          if (accountType === 'seller') setVendorOnboardingOpen(true)
-          else setConfirmation({ kind: 'success', eyebrow: 'ACCOUNT READY', title: 'You’re in.', message: 'Your tradR account has been created. You can explore the marketplace and find what you need.', primaryLabel: 'Explore tradR', action: 'dismiss' })
+          if (accountType === 'seller' && !isErrandAppRoute()) setVendorOnboardingOpen(true)
+          else setConfirmation({ kind: 'success', eyebrow: isErrandAppRoute() ? 'ERRAND ACCOUNT READY' : 'ACCOUNT READY', title: isErrandAppRoute() ? 'You’re ready for Errand.' : 'You’re in.', message: isErrandAppRoute() ? 'Your account has been created. Continue to the Errand portal to complete your delivery-agent application.' : 'Your tradR account has been created. You can explore the marketplace and find what you need.', primaryLabel: isErrandAppRoute() ? 'Continue to Errand' : 'Explore tradR', action: 'dismiss' })
         } else {
           setAuthOpen(false)
           setPassword('')
-          setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'One last step.', message: 'Your signup was received. Open the confirmation email we sent you, then come back and log in. If it does not arrive, check your spam folder.', primaryLabel: 'Back to tradR', action: 'dismiss' })
+          setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'One last step.', message: isErrandAppRoute() ? 'Your signup was received. Confirm your email using the link we sent. You’ll return to Errand, where you can sign in and continue your application.' : 'Your signup was received. Open the confirmation email we sent you, then come back and log in. If it does not arrive, check your spam folder.', primaryLabel: isErrandAppRoute() ? 'Back to Errand' : 'Back to tradR', action: 'dismiss' })
         }
       } else if (authMode === 'reset') {
-        const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: 'https://www.tradrr.store/auth/reset-password' })
+        const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: (isErrandAppRoute() ? 'https://errand.tradrr.store' : 'https://www.tradrr.store') + '/auth/reset-password' })
         if (error) throw error
         setAuthOpen(false)
         setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'Password reset link sent.', message: 'If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.', primaryLabel: 'Back to tradR', action: 'dismiss' })
@@ -632,7 +632,7 @@ export default function App() {
         const { error } = await db.auth.signInWithPassword({ email, password })
         if (error) throw error
         setAuthOpen(false)
-        setConfirmation({ kind: 'success', eyebrow: 'SIGNED IN', title: 'Welcome back.', message: 'You’re signed in and ready to continue where you left off.', primaryLabel: 'Continue to tradR', action: 'dismiss' })
+        setConfirmation({ kind: 'success', eyebrow: 'SIGNED IN', title: 'Welcome back.', message: isErrandAppRoute() ? 'You’re signed in. Your Errand portal is ready, so you can continue your application or check your agent status.' : 'You’re signed in and ready to continue where you left off.', primaryLabel: isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR', action: 'dismiss' })
       }
     } catch (err) { setAuthNotice(err instanceof Error ? err.message : 'Could not complete authentication. Please try again.') } finally { setBusy(false) }
   }
@@ -1169,9 +1169,9 @@ export default function App() {
       <div className="confirmation-icon success"><Icon name="check" size={30}/></div>
       <span className="eyebrow">EMAIL CONFIRMED</span>
       <h1 id="email-confirmation-title">You’re verified!</h1>
-      <p>Your email address has been confirmed and your tradR account is ready.</p>
-      <div className="confirmation-detail"><span>WHAT’S NEXT?</span><strong>Return to the tradR app to sign in and continue exploring your campus marketplace.</strong></div>
-      <small className="form-footnote">You can safely close this browser tab and switch back to tradR. Welcome aboard!</small>
+      <p>{isErrandAppRoute() ? 'Your email address has been confirmed. Your Errand account is ready.' : 'Your email address has been confirmed and your tradR account is ready.'}</p>
+      <div className="confirmation-detail"><span>WHAT’S NEXT?</span><strong>{isErrandAppRoute() ? 'Return to the Errand portal to sign in and complete your delivery-agent application.' : 'Return to the tradR app to sign in and continue exploring your campus marketplace.'}</strong></div>
+      <a className="modal-primary" href={isErrandAppRoute() ? 'https://errand.tradrr.store/' : 'https://tradrr.store/'}>{isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR'} <Icon name="arrow"/></a>
     </div>}
 
     {paymentReturn && !authOpen && <div className="confirmation-page" role="dialog" aria-modal="true" aria-labelledby="payment-confirmation-title">

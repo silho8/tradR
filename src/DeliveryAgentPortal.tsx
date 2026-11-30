@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-type Agent = { id: string; status: 'pending' | 'approved' | 'suspended'; display_name: string; phone: string }
+type Agent = { id: string; status: 'pending' | 'approved' | 'suspended'; display_name: string; phone: string; identity_verified_at?: string | null }
 
 function normalizeNigerianPhone(value: string): string | null {
   const compact = value.trim().replace(/[\s()-]/g, '')
@@ -41,6 +41,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
   const [agent, setAgent] = useState<Agent | null>(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [whatsappConsent, setWhatsappConsent] = useState(false)
   const [governmentId, setGovernmentId] = useState<File | null>(null)
   const [selfie, setSelfie] = useState<File | null>(null)
   const [issueReasons, setIssueReasons] = useState<Record<string, string>>({})
@@ -67,7 +68,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     setLoading(true)
     try {
       const { data, error } = await db.from('delivery_agents')
-        .select('id,status,display_name,phone').eq('user_id', user.id).maybeSingle()
+        .select('id,status,display_name,phone,identity_verified_at').eq('user_id', user.id).maybeSingle()
       if (error) throw error
       setAgent(data as Agent | null)
       if (data?.status === 'approved') {
@@ -106,7 +107,8 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     event.preventDefault()
     if (busy) return
     const normalizedPhone = normalizeNigerianPhone(phone)
-    if (!normalizedPhone) { onToast('Enter a valid Nigerian mobile number, e.g. 09012345678 or +2349012345678.'); return }
+    if (!normalizedPhone) { onToast('Enter a valid Nigerian WhatsApp number, e.g. 09012345678 or +2349012345678.'); return }
+    if (!whatsappConsent) { onToast('Please agree to receive Errand application updates on WhatsApp at this number.'); return }
     if (!governmentId || !selfie) { onToast('Upload your Lead City University ID card or a student-portal screenshot, plus a clear selfie.'); return }
     if (!vapidPublicKey || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) { onToast('Push notifications are required for Errand agents, but this browser does not support the required setup.'); return }
     if (Notification.permission !== 'granted') {
@@ -137,7 +139,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
       if (selfieError) throw selfieError
       const { error } = await db.rpc('apply_as_delivery_agent', {
         p_display_name: name, p_phone: normalizedPhone,
-        p_government_id_path: idPath, p_selfie_path: selfiePath,
+        p_government_id_path: idPath, p_selfie_path: selfiePath, p_whatsapp_updates_consent: whatsappConsent,
       })
       if (error) throw error
       setApplicationSubmitted(true)
@@ -212,7 +214,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
       <span className="eyebrow">TRADR. ERRAND · DELIVERY NETWORK</span>
       <h2 id="delivery-agent-heading">Your next delivery starts here.</h2>
       <p>Apply to become a delivery agent, manage your approval, and accept nearby campus deliveries. The first approved agent to accept an open job secures it.</p>
-      {!user ? <div className="dashboard-empty"><b>Sign in to continue.</b><span>Sign in or create an account to submit your separate Errand agent application. Marketplace seller approval does not grant delivery-agent access.</span></div> : loading ? <div className="dashboard-empty">Loading your delivery account…</div> : agent?.status === 'suspended' ? <div className="dashboard-empty"><b>Account suspended.</b><span>Contact the tradR. team if you believe this is a mistake.</span></div> : agent?.status === 'pending' ? <div className="delivery-agent-confirmation" role="status" aria-live="polite"><div className="delivery-agent-confirmation-icon">✓</div><span className="eyebrow">APPLICATION SUBMITTED</span><h3>{applicationSubmitted ? 'You’re officially in the review queue.' : 'Your application is with us.'}</h3><p>Thanks, {agent.display_name}. We’ve securely received your LCU student proof and selfie. The tradR. team will review your details. You’ll receive an email when your application is submitted and when a decision is made.</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>Phone number</span><b>{agent.phone}</b><span>Current status</span><b className="delivery-agent-pending-status">Pending review</b></div><div className="delivery-agent-email-status">{applicationEmailState === 'sending' ? 'Sending your confirmation email…' : applicationEmailState === 'sent' ? '✓ Confirmation email sent. Check your inbox.' : applicationEmailState === 'failed' ? 'Your application is saved, but the email could not be sent yet.' : 'Your application is saved securely.'}</div>{applicationEmailState !== 'sent' && <button type="button" className="confirmation-secondary" disabled={applicationEmailState === 'sending'} onClick={() => void sendApplicationEmail()}>{applicationEmailState === 'sending' ? 'Sending…' : 'Send confirmation email'}</button>}<button type="button" className="confirmation-secondary" onClick={() => void load()}>Refresh application status</button></div> : agent?.status === 'approved' ? <>
+      {!user ? <div className="dashboard-empty"><b>Sign in to continue.</b><span>Sign in or create an account to submit your separate Errand agent application. Marketplace seller approval does not grant delivery-agent access.</span></div> : loading ? <div className="dashboard-empty">Loading your delivery account…</div> : agent?.status === 'suspended' ? <div className="delivery-agent-confirmation" role="status"><div className="delivery-agent-confirmation-icon">×</div><span className="eyebrow">APPLICATION UPDATE</span><h3>{agent.identity_verified_at ? 'Your agent access is suspended.' : 'Your application was not approved.'}</h3><p>{agent.identity_verified_at ? 'Your Errand agent access is currently unavailable. Contact tradR. support if you need clarification.' : 'The review team could not approve your application at this time. Contact tradR. support if you would like clarification.'}</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b>Not approved</b></div></div> : agent?.status === 'pending' ? <div className="delivery-agent-confirmation" role="status" aria-live="polite"><div className="delivery-agent-confirmation-icon">✓</div><span className="eyebrow">APPLICATION SUBMITTED</span><h3>{applicationSubmitted ? 'You’re officially in the review queue.' : 'Your application is with us.'}</h3><p>Thanks, {agent.display_name}. We’ve securely received your LCU student proof and selfie. The tradR. team will review your details. We’ll notify you in this portal, by email, and on WhatsApp when the team makes a decision.</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b className="delivery-agent-pending-status">Pending review</b></div><div className="delivery-agent-email-status">{applicationEmailState === 'sending' ? 'Sending your confirmation email…' : applicationEmailState === 'sent' ? '✓ Confirmation email sent. Check your inbox.' : applicationEmailState === 'failed' ? 'Your application is saved, but the email could not be sent yet.' : 'Your application is saved securely.'}</div>{applicationEmailState !== 'sent' && <button type="button" className="confirmation-secondary" disabled={applicationEmailState === 'sending'} onClick={() => void sendApplicationEmail()}>{applicationEmailState === 'sending' ? 'Sending…' : 'Send confirmation email'}</button>}<button type="button" className="confirmation-secondary" onClick={() => void load()}>Refresh application status</button></div> : agent?.status === 'approved' ? <>
         <div className="seller-orders-summary"><article><span>OPEN JOBS</span><b>{availableTasks.length}</b></article><article><span>YOUR ACTIVE TASKS</span><b>{assignedTasks.filter(task => !['delivered', 'failed', 'cancelled'].includes(task.delivery_status)).length}</b></article></div>
         <section className="delivery-agent-jobs">
           <div className="section-topline"><span>AVAILABLE NOW</span><span>FIRST ACCEPTANCE WINS</span></div>
@@ -243,9 +245,10 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
           </article>)}</div> : <div className="dashboard-empty"><b>No accepted jobs yet.</b><span>Accept an open job above when you are ready to handle it.</span></div>}
         </section>
       </> : <form onSubmit={apply} className="delivery-agent-application">
-        <div className="dashboard-empty"><b>Become a tradR delivery agent.</b><span>Submit your name, active phone number, Lead City University ID card or a screenshot of your student portal, and a clear selfie. Your documents are stored privately and reviewed by the tradR. team before you can accept jobs.</span></div>
+        <div className="dashboard-empty"><b>Become a tradR delivery agent.</b><span>Submit your name, WhatsApp number, Lead City University ID card or a screenshot of your student portal, and a clear selfie. Your documents are stored privately and reviewed by the tradR. team before you can accept jobs.</span></div>
         <label>Full name<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={100} required placeholder="Your name as shown on your LCU profile"/></label>
-        <label>Phone number (Nigeria only)<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} onBlur={() => { const normalized = normalizeNigerianPhone(phone); if (normalized) setPhone(normalized) }} inputMode="tel" autoComplete="tel" maxLength={18} required placeholder="09012345678 or +2349012345678"/><small>Use an 11-digit Nigerian mobile number or its +234 international format. We’ll save it in +234 format.</small></label>
+        <label>WhatsApp number (Nigeria only)<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} onBlur={() => { const normalized = normalizeNigerianPhone(phone); if (normalized) setPhone(normalized) }} inputMode="tel" autoComplete="tel" maxLength={18} required placeholder="09012345678 or +2349012345678"/><small>Use an 11-digit Nigerian WhatsApp number or its +234 international format. We’ll save it in +234 format.</small></label>
+        <label className="delivery-agent-whatsapp-consent"><span><input type="checkbox" checked={whatsappConsent} onChange={event => setWhatsappConsent(event.target.checked)} required/> I agree to receive Errand application decision updates on WhatsApp at this number.</span></label>
         <label>Lead City University student proof <small>Upload your LCU ID card or a screenshot of your student portal · JPG, PNG or PDF · max 5 MB</small><input type="file" accept="image/jpeg,image/png,application/pdf" required onChange={event => setGovernmentId(event.target.files?.[0] || null)}/></label>
         <label>Clear selfie <small>JPG or PNG · max 5 MB</small><input type="file" accept="image/jpeg,image/png" required onChange={event => setSelfie(event.target.files?.[0] || null)}/></label>
         <button className="modal-primary" disabled={busy === 'apply'}>{busy === 'apply' ? 'Submitting…' : 'Submit application'} <span>↗</span></button>

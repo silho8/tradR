@@ -119,9 +119,15 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
     const { data, error } = await db.rpc('admin_review_delivery_agent', { p_agent_id: agentId, p_status: status })
     if (error || data?.error) setFailure(data?.error || error?.message || 'Could not update this agent.')
     else {
-      const { data: emailData, error: emailError } = await db.functions.invoke('delivery-agent-notifications', { body: { action: 'status_updated', agent_id: agentId, status } })
-      setNotice(status === 'approved' ? 'Delivery agent approved.' : 'Delivery agent suspended.')
-      if (emailError || emailData?.error || !emailData?.applicant_email_sent) setFailure('The review decision was saved, but the applicant email could not be sent. Please retry the notification.')
+      const { data: notificationData, error: notificationError } = await db.functions.invoke('delivery-agent-notifications', { body: { action: 'status_updated', agent_id: agentId, status } })
+      if (notificationError || notificationData?.error || !notificationData?.applicant_email_sent || !notificationData?.applicant_whatsapp_sent) {
+        const missing = [!notificationData?.applicant_email_sent ? 'email' : '', !notificationData?.applicant_whatsapp_sent ? 'WhatsApp' : ''].filter(Boolean).join(' and ')
+        const reason = notificationData?.whatsapp_reason ? ` (${notificationData.whatsapp_reason})` : ''
+        setFailure(`Decision saved and in-app notification created, but ${missing || 'one notification'} could not be sent${reason}.`)
+        setNotice(status === 'approved' ? 'Delivery agent approved.' : 'Application decision saved.')
+      } else {
+        setNotice(status === 'approved' ? 'Delivery agent approved. In-app, email and WhatsApp notifications sent.' : 'Application rejected. In-app, email and WhatsApp notifications sent.')
+      }
     }
     await loadQueue(); setBusyId('')
   }
