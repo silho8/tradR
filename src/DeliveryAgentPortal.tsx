@@ -43,7 +43,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
   const [agent, setAgent] = useState<Agent | null>(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [whatsappConsent, setWhatsappConsent] = useState(false)
+  const whatsappConsent = true
   const [governmentId, setGovernmentId] = useState<File | null>(null)
   const [selfie, setSelfie] = useState<File | null>(null)
   const [issueReasons, setIssueReasons] = useState<Record<string, string>>({})
@@ -133,7 +133,6 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     const normalizedPhone = normalizeNigerianPhone(phone)
     if (!normalizedPhone) { onToast('Enter a valid Nigerian WhatsApp number, e.g. 09012345678 or +2349012345678.'); return }
     if (name.trim().length < 2) { onToast('Enter your full name.'); return }
-    if (!whatsappConsent) { onToast('Please agree to receive Errand application updates on WhatsApp at this number.'); return }
     if (!governmentId || !selfie) { onToast('Upload your Lead City University ID card or a student-portal screenshot, plus a clear selfie.'); return }
     if (!['image/jpeg', 'image/png', 'application/pdf'].includes(governmentId.type) || !['image/jpeg', 'image/png'].includes(selfie.type)) {
       onToast('Use JPG, PNG or PDF for your LCU ID card or portal proof, and JPG or PNG for your selfie.'); return
@@ -350,7 +349,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
         <div className="dashboard-empty"><b>Become a tradR delivery agent.</b><span>Submit your name, WhatsApp number, Lead City University ID card or a screenshot of your student portal, and a clear selfie. Your documents are stored privately and reviewed by the tradR. team before you can accept jobs.</span></div>
         <label>Full name<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={100} required placeholder="Your name as shown on your LCU profile"/></label>
         <label>WhatsApp number (Nigeria only)<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} onBlur={() => { const normalized = normalizeNigerianPhone(phone); if (normalized) setPhone(normalized) }} inputMode="tel" autoComplete="tel" maxLength={18} required placeholder="09012345678 or +2349012345678"/><small>Use an 11-digit Nigerian WhatsApp number or its +234 international format. We’ll save it in +234 format.</small></label>
-        <label className="delivery-agent-whatsapp-consent"><span><input type="checkbox" checked={whatsappConsent} onChange={event => setWhatsappConsent(event.target.checked)} required/> I agree to receive Errand application decision updates on WhatsApp at this number.</span></label>
+        <small className="field-hint delivery-agent-whatsapp-disclosure">By continuing and submitting your application, you agree to receive automated WhatsApp messages from tradR. Errand about your application status and delivery-agent account updates at this number. You can opt out at any time.</small>
         <label>Lead City University student proof <small>Upload your LCU ID card or a screenshot of your student portal · JPG, PNG or PDF · max 5 MB</small><input type="file" accept="image/jpeg,image/png,application/pdf" required onChange={event => setGovernmentId(event.target.files?.[0] || null)}/></label>
         <label>Clear selfie <small>JPG or PNG · max 5 MB</small><input type="file" accept="image/jpeg,image/png" required onChange={event => setSelfie(event.target.files?.[0] || null)}/></label>
         <button className="modal-primary" disabled={busy === 'apply'}>{busy === 'apply' ? 'Submitting…' : 'Submit application'} <span>↗</span></button>
