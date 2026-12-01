@@ -78,19 +78,33 @@ Deno.serve(async (req: Request) => {
         .select("id,order_id,reason,status").eq("id", reportId).eq("reason", "order_support").maybeSingle();
       if (caseError) throw caseError;
       if (!supportCase?.order_id) return respond({ error: "This support case is no longer open." }, 404);
-      const [{ data: order, error: orderError }, { data: messages, error: messagesError }, { data: events, error: eventsError }] = await Promise.all([
+      const [{ data: order, error: orderError }, { data: messages, error: messagesError }, { data: supportMessages, error: supportMessagesError }, { data: events, error: eventsError }] = await Promise.all([
         admin.from("orders").select("id,public_order_number,buyer_id,buyer_contact_snapshot,vendor:vendors(shop_name,profile_id)").eq("id", supportCase.order_id).single(),
         admin.from("order_chat_messages").select("id,order_id,sender_id,body,created_at").eq("order_id", supportCase.order_id).order("created_at", { ascending: true }).limit(500),
+        admin.from("order_support_messages").select("id,report_id,order_id,sender_id,body,recipient_read_at,created_at").eq("report_id", reportId).order("created_at", { ascending: true }).limit(500),
         admin.from("order_events").select("id,event_type,public_message,created_at,actor_type").eq("order_id", supportCase.order_id).order("created_at", { ascending: true }).limit(200),
       ]);
       if (orderError) throw orderError;
       if (messagesError) throw messagesError;
+      if (supportMessagesError) throw supportMessagesError;
       if (eventsError) throw eventsError;
       const { error: auditError } = await admin.from("support_chat_access_audit").insert({
-        admin_id: user.id, report_id: reportId, order_id: supportCase.order_id, message_count: messages?.length ?? 0,
+        admin_id: user.id, report_id: reportId, order_id: supportCase.order_id, message_count: (messages?.length ?? 0) + (supportMessages?.length ?? 0),
       });
       if (auditError) throw auditError;
-      return respond({ support_case: supportCase, order, messages: messages ?? [], events: events ?? [] });
+      return respond({ support_case: supportCase, order, messages: messages ?? [], support_messages: supportMessages ?? [], events: events ?? [] });
+    }
+
+    if (action === "send_support_reply") {
+      const reportId = typeof body.report_id === "string" ? body.report_id : "";
+      const message = typeof body.message === "string" ? body.message.trim() : "";
+      if (!/^[0-9a-f-]{36}$/i.test(reportId) || !message || message.length > 3000) return respond({ error: "Write a support reply of up to 3,000 characters." }, 400);
+      const { data: supportCase, error: caseError } = await admin.from("seller_reports").select("id,order_id,status,reason").eq("id", reportId).eq("reason", "order_support").maybeSingle();
+      if (caseError) throw caseError;
+      if (!supportCase?.order_id || !["pending", "reviewing"].includes(supportCase.status)) return respond({ error: "This support case is closed. Replies are disabled." }, 409);
+      const { data: saved, error: saveError } = await admin.from("order_support_messages").insert({ report_id: reportId, order_id: supportCase.order_id, sender_id: user.id, body: message }).select("id,report_id,order_id,sender_id,body,recipient_read_at,created_at").single();
+      if (saveError) throw saveError;
+      return respond({ success: true, message: saved });
     }
 
     const id = typeof body.id === "string" ? body.id : "";

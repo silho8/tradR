@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import OrderInbox from './OrderInbox'
 
 type Agent = { id: string; status: 'pending' | 'approved' | 'suspended'; display_name: string; phone: string; identity_verified_at?: string | null }
 
@@ -60,6 +61,8 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
   const [applicationEmailError, setApplicationEmailError] = useState('')
   const [applicationSubmitted, setApplicationSubmitted] = useState(false)
   const [loadError, setLoadError] = useState('')
+  const [agentChatOpen, setAgentChatOpen] = useState(false)
+  const [agentChatOrderId, setAgentChatOrderId] = useState<string | null>(null)
 
   async function sendApplicationEmail() {
     setApplicationEmailState('sending')
@@ -332,6 +335,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
             <div className="seller-order-top"><div><span className="seller-order-number">{task.order_number}</span><small>{task.seller_name} · {new Date(task.created_at).toLocaleDateString('en-NG')}</small></div><span className="seller-order-status">{task.delivery_status.replaceAll('_', ' ')}</span></div>
             <div className="seller-order-delivery"><b>Drop-off address</b><span>{task.destination?.address || 'Address not supplied'}</span>{task.destination?.instructions && <small>Instructions: {task.destination.instructions}</small>}</div>
             <div className="seller-order-buyer"><b>{task.buyer_name || 'Buyer'}</b>{task.buyer_phone && <a href={`tel:${task.buyer_phone}`}>{task.buyer_phone}</a>}</div>
+            <button type="button" className="seller-order-chat-button" onClick={() => { setAgentChatOrderId(task.order_id); setAgentChatOpen(true) }}>Message buyer <span>↗</span></button>
             {task.delivery_status === 'assigned' && <button type="button" className="seller-order-action" disabled={!!busy} onClick={() => void markPickedUp(task)}>{busy === task.delivery_id ? 'Updating…' : 'Confirm pickup'} <span>↗</span></button>}
             {task.delivery_status === 'picked_up' && <div className="delivery-agent-manual-check"><b>Before handover, check in person</b><span>Ask the buyer’s name and compare it with <strong>{task.buyer_name || 'the order details'}</strong>. Ask the buyer to confirm order number <strong>{task.order_number}</strong>.</span><button type="button" className="seller-order-action" disabled={!!busy} onClick={() => void confirmHandover(task)}>{busy === task.delivery_id ? 'Recording…' : 'Confirm handover'} <span>↗</span></button></div>}
             {task.delivery_status === 'delivered' && <div className="buyer-order-complete">✓ Handover recorded · awaiting buyer receipt confirmation</div>}
@@ -356,5 +360,6 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
         <small className="form-footnote">Only current Lead City University students should apply. Your LCU student proof and selfie are reviewed privately before agent approval.</small>
       </form>}
     </section>
+    {agent && <OrderInbox db={db} user={user ? { id: user.id } : null} open={agentChatOpen} openOrderId={agentChatOrderId} onOpenChange={setAgentChatOpen} onOpenOrderHandled={() => setAgentChatOrderId(null)} onToast={onToast} />}
   </div>
 }

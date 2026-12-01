@@ -116,6 +116,7 @@ export default function App() {
   const feedSeed = useRef(Math.random())
   const [transactions, setTransactions] = useState<Array<{ id: string; listing_id: string; buyer_id: string; seller_id: string; status: string; buyer_confirmed: boolean; seller_confirmed: boolean; created_at: string; listing?: { title?: string } | null; seller?: { shop_name?: string } | null }>>([])
   const [notifications, setNotifications] = useState<AppNotification[]>([])
+  const [unreadChatCount, setUnreadChatCount] = useState(0)
   const [notificationBusyId, setNotificationBusyId] = useState('')
   const [pushBusy, setPushBusy] = useState(false)
   const [pushEnabled, setPushEnabled] = useState(false)
@@ -350,6 +351,24 @@ export default function App() {
     params.delete('order_chat')
     window.history.replaceState({}, '', window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash)
   }, [authReady, user?.id])
+
+  useEffect(() => {
+    if (!db || !authReady || !user) { setUnreadChatCount(0); return }
+    let active = true
+    const refreshUnreadChats = async () => {
+      const [{ count: orderCount, error: orderError }, { count: supportCount, error: supportError }] = await Promise.all([
+        db.from('order_chat_messages').select('id', { count: 'exact', head: true }).neq('sender_id', user.id).is('recipient_read_at', null),
+        db.from('order_support_messages').select('id', { count: 'exact', head: true }).neq('sender_id', user.id).is('recipient_read_at', null)
+      ])
+      if (active && !orderError && !supportError) setUnreadChatCount((orderCount ?? 0) + (supportCount ?? 0))
+    }
+    void refreshUnreadChats()
+    const channel = db.channel('tradr-global-chat-unread-' + user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'order_chat_messages' }, () => { void refreshUnreadChats() })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'order_support_messages' }, () => { void refreshUnreadChats() })
+      .subscribe()
+    return () => { active = false; void db.removeChannel(channel) }
+  }, [db, authReady, user?.id])
 
   useEffect(() => {
     if (!db || !authReady || !user) { setNotifications([]); return }
@@ -1103,12 +1122,12 @@ export default function App() {
     <div className="announcement"><span className="announcement-dot" /> YOUR CAMPUS MARKETPLACE. <span>Browse, buy and track orders on tradR.</span><b>↗</b></div>
     <header className="site-header">
       <a className="brand" href="#" onClick={() => { setCategory('All finds'); setSearch('') }}><span className="brand-mark">t<span>.</span></span><span className="brand-word">tradR<span>.</span></span></a>
-<button type="button" className="mobile-message-button" onClick={() => { if (user) setOrderInboxOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }} aria-label={user ? 'Open messages' : 'Sign in to view messages'} title="Messages"><Icon name="message" size={19}/></button>
+<button type="button" className="mobile-message-button" onClick={() => { if (user) setOrderInboxOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }} aria-label={user ? `Open messages${unreadChatCount ? ', '+unreadChatCount+' unread' : ''}` : 'Sign in to view messages'} title="Messages"><Icon name="message" size={19}/>{user && unreadChatCount > 0 && <sup className="message-unread-badge">{unreadChatCount > 9 ? '9+' : unreadChatCount}</sup>}</button>
 <button type="button" className="mobile-profile-button" onClick={() => { if (user) setActivityOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }} aria-label={user ? 'Open notifications' : 'Log in'}><span>{user ? (user.email?.[0] ?? 'U').toUpperCase() : <Icon name="user" size={19}/>}</span><small>{user ? 'Updates' : 'Sign in'}</small>{user && notifications.some(item => !item.read_at) && <sup className="notification-badge">{notifications.filter(item => !item.read_at).length > 9 ? '9+' : notifications.filter(item => !item.read_at).length}</sup>}</button>
       <div className="header-location"><Icon name="pin" size={17}/><span><b>Lead City University</b><small>Ibadan, Nigeria</small></span><span className="chevron">⌄</span></div>
       <button type="button" className="header-search search-launch" onClick={() => setSearchOpen(true)} aria-label="Open dedicated search"><Icon name="search" size={18}/><span>Search...</span><kbd>⌘ K</kbd></button>
       <button type="button" className="desktop-cart-button" onClick={() => window.dispatchEvent(new Event('tradr:open-cart'))}><Icon name="cart" size={17}/> Cart</button>
-      <nav className="header-actions">{user && <button type="button" className="notification-bell" onClick={() => { setActivityOpen(true); void openDashboard() }} aria-label={notifications.some(item => !item.read_at) ? `Notifications, ${notifications.filter(item => !item.read_at).length} unread` : 'Notifications'}><Icon name="bell" size={18}/>{notifications.some(item => !item.read_at) && <sup>{notifications.filter(item => !item.read_at).length > 9 ? '9+' : notifications.filter(item => !item.read_at).length}</sup>}</button>}<button className="nav-link" onClick={() => document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' })}>Explore</button><button className="nav-link" onClick={() => setToast(favorites.length ? favorites.length + ' finds saved.' : 'Tap a heart to save a find.')}>Saved <sup>{favorites.length || ''}</sup></button>{user && <button className="nav-link" onClick={() => setOrderInboxOpen(true)}>Inbox</button>}{user?.role === 'admin' && <button className="nav-link" onClick={() => { window.location.href = 'https://admin.tradrr.store/' }}>Admin</button>}<button className="nav-link settings-nav-link" onClick={() => setSettingsOpen(true)}>Account</button><a className="nav-link" href="https://errand.tradrr.store/">Errand</a>{user ? <button className="login-button" onClick={() => void signOut()}>{(user.email?.[0] ?? 'U').toUpperCase()} · Sign out</button> : <button className="login-button" onClick={() => { setAuthMode('signin'); setAuthOpen(true) }}>Log in</button>}{user && <button className="nav-link buyer-orders-nav" onClick={() => setBuyerOrdersOpen(true)}>My orders</button>}<button className="sell-button" onClick={() => void requireShopBeforeListing()}><Icon name="plus" size={17}/> Sell something</button></nav>
+      <nav className="header-actions">{user && <button type="button" className="notification-bell" onClick={() => { setActivityOpen(true); void openDashboard() }} aria-label={notifications.some(item => !item.read_at) ? `Notifications, ${notifications.filter(item => !item.read_at).length} unread` : 'Notifications'}><Icon name="bell" size={18}/>{notifications.some(item => !item.read_at) && <sup>{notifications.filter(item => !item.read_at).length > 9 ? '9+' : notifications.filter(item => !item.read_at).length}</sup>}</button>}<button className="nav-link" onClick={() => document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' })}>Explore</button><button className="nav-link" onClick={() => setToast(favorites.length ? favorites.length + ' finds saved.' : 'Tap a heart to save a find.')}>Saved <sup>{favorites.length || ''}</sup></button>{user && <button className="nav-link" onClick={() => setOrderInboxOpen(true)}>Inbox {unreadChatCount > 0 && <sup>{unreadChatCount > 9 ? '9+' : unreadChatCount}</sup>}</button>}{user?.role === 'admin' && <button className="nav-link" onClick={() => { window.location.href = 'https://admin.tradrr.store/' }}>Admin</button>}<button className="nav-link settings-nav-link" onClick={() => setSettingsOpen(true)}>Account</button><a className="nav-link" href="https://errand.tradrr.store/">Errand</a>{user ? <button className="login-button" onClick={() => void signOut()}>{(user.email?.[0] ?? 'U').toUpperCase()} · Sign out</button> : <button className="login-button" onClick={() => { setAuthMode('signin'); setAuthOpen(true) }}>Log in</button>}{user && <button className="nav-link buyer-orders-nav" onClick={() => setBuyerOrdersOpen(true)}>My orders</button>}<button className="sell-button" onClick={() => void requireShopBeforeListing()}><Icon name="plus" size={17}/> Sell something</button></nav>
     </header>
     {db && <CartCheckout db={db} user={user ? { id: user.id, email: user.email } : null} onRequireSignIn={() => { setAuthMode('signin'); setAuthOpen(true) }} onToast={setToast} onOrderPaid={orderId => { setChatOrderId(orderId); setOrderInboxOpen(true) }} />}
     {db && <BuyerOrders db={db} user={user ? { id: user.id } : null} open={buyerOrdersOpen} onOpenChange={setBuyerOrdersOpen} onToast={setToast} onOpenChat={orderId => { setChatOrderId(orderId); setOrderInboxOpen(true); setBuyerOrdersOpen(false) }} sellerAction={user?.accountType === 'seller' ? () => { setBuyerOrdersOpen(false); void openDashboard() } : undefined} />}
