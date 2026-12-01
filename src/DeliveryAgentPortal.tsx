@@ -252,12 +252,13 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     const { data, error } = await db.rpc('agent_request_withdrawal')
     if (error) onToast(error.message)
     else {
-      onToast('Withdrawal request submitted. Admins have been notified.')
       const requestId = typeof data?.id === 'string' ? data.id : ''
+      let whatsappFailed = false
       if (requestId) {
         const { error: notifyError } = await db.functions.invoke('notify-agent-withdrawal-admins', { body: { request_id: requestId } })
-        if (notifyError) console.warn('Withdrawal saved, but WhatsApp admin alert could not be sent:', notifyError.message)
+        if (notifyError) { whatsappFailed = true; console.warn('Withdrawal saved, but WhatsApp admin alert could not be sent:', notifyError.message) }
       }
+      onToast(whatsappFailed ? 'Withdrawal submitted. The admin dashboard has been notified, but the WhatsApp alert could not be sent.' : 'Withdrawal request submitted. Admins have been notified.')
       await load()
     }
     setBusy('')
