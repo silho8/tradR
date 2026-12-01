@@ -2042,3 +2042,5 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 
 
 .delivery-agent-email-error{display:block;margin:2px 0 8px;color:#a0443c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+/* Keep seller-supplied long titles readable without letting card layouts stretch. */
+.listing-title,.listing-title-static{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.4;max-height:2.8em;overflow-wrap:anywhere;word-break:normal}
