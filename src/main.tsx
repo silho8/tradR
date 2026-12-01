@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import PWAUpdatePrompt from './PWAUpdatePrompt'
 import './styles.css'
+import '../design/figcraft/figcraft-ui-overrides.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {
