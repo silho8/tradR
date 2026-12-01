@@ -4,7 +4,7 @@ type DeferredInstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
-type InstallPromptWindow = Window & { __tradrInstallPrompt?: DeferredInstallPromptEvent }
+type InstallPromptWindow = Window & { __tradrInstallPrompt?: DeferredInstallPromptEvent; __tradrPwaUpdateAvailable?: boolean }
 
 // Capture Chrome's native install event before React mounts. The install guide
 // consumes this event to open the real Android installation confirmation.
@@ -25,6 +25,9 @@ const updateSW = typeof window !== 'undefined' && 'serviceWorker' in navigator
   ? registerSW({
       immediate: true,
       onNeedRefresh() {
+        // Persist the signal because the service worker can discover an update
+        // before React mounts the prompt component (especially on installed Android PWAs).
+        ;(window as InstallPromptWindow).__tradrPwaUpdateAvailable = true
         window.dispatchEvent(new Event('tradr-pwa-update-available'))
       },
       onRegisteredSW(_swUrl, registration) {

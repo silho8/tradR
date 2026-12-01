@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import { applyPwaUpdate } from './pwaRegistration'
 
 export default function PWAUpdatePrompt() {
-  const [updateAvailable, setUpdateAvailable] = useState(false)
+  const [updateAvailable, setUpdateAvailable] = useState(() =>
+    typeof window !== 'undefined' && Boolean((window as Window & { __tradrPwaUpdateAvailable?: boolean }).__tradrPwaUpdateAvailable),
+  )
   const [updating, setUpdating] = useState(false)
 
   useEffect(() => {
     const onUpdateAvailable = () => setUpdateAvailable(true)
     window.addEventListener('tradr-pwa-update-available', onUpdateAvailable)
+    // Re-check after subscribing to close the event-before-effect race.
+    if ((window as Window & { __tradrPwaUpdateAvailable?: boolean }).__tradrPwaUpdateAvailable) onUpdateAvailable()
     return () => window.removeEventListener('tradr-pwa-update-available', onUpdateAvailable)
   }, [])
 
@@ -16,6 +20,7 @@ export default function PWAUpdatePrompt() {
     setUpdating(true)
     try {
       await applyPwaUpdate()
+      ;(window as Window & { __tradrPwaUpdateAvailable?: boolean }).__tradrPwaUpdateAvailable = false
     } catch {
       setUpdating(false)
     }
