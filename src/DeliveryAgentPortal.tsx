@@ -12,6 +12,7 @@ function normalizeNigerianPhone(value: string): string | null {
   else return null
   return '+234' + national
 }
+type AgentEarnings = { total_earned_kobo: number; available_kobo: number; pending_withdrawal_kobo: number; paid_kobo: number; account: { bank_name: string; account_name: string; account_last4: string } | null; requests: Array<{ id: string; amount_kobo: number; status: string; requested_at: string; transfer_reference: string | null; admin_note: string | null; reminder_count: number }>; payouts: Array<{ id: string; amount_kobo: number; status: string; requested_at: string; processed_at: string | null; payout_reference: string | null }> }
 type DeliveryTask = {
   delivery_id: string
   order_id: string
@@ -49,7 +50,11 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
   const [tasks, setTasks] = useState<DeliveryTask[]>([])
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState('')
-  const [codeInputs, setCodeInputs] = useState<Record<string, string>>({})
+  const [earnings, setEarnings] = useState<AgentEarnings | null>(null)
+  const [bankName, setBankName] = useState('')
+  const [accountName, setAccountName] = useState('')
+  const [accountNumber, setAccountNumber] = useState('')
+  const [accountBusy, setAccountBusy] = useState(false)
   const [applicationEmailState, setApplicationEmailState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
   const [applicationSubmitted, setApplicationSubmitted] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -78,10 +83,16 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
       if (error) throw error
       setAgent(data as Agent | null)
       if (data?.status === 'approved') {
-        const { data: taskData, error: taskError } = await db.rpc('agent_list_my_deliveries')
+        const [{ data: taskData, error: taskError }, { data: earningsData, error: earningsError }] = await Promise.all([
+          db.rpc('agent_list_my_deliveries'), db.rpc('agent_list_my_earnings'),
+        ])
         if (taskError) throw taskError
+        if (earningsError) throw earningsError
         setTasks(Array.isArray(taskData) ? taskData as DeliveryTask[] : [])
-      } else setTasks([])
+        setEarnings(earningsData as AgentEarnings)
+        setBankName((earningsData as AgentEarnings)?.account?.bank_name ?? '')
+        setAccountName((earningsData as AgentEarnings)?.account?.account_name ?? '')
+      } else { setTasks([]); setEarnings(null) }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not load your Errand account.'
       setLoadError(message)
@@ -188,7 +199,7 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     setBusy(task.delivery_id)
     const { error } = await db.rpc('agent_mark_delivery_picked_up', { p_delivery_id: task.delivery_id })
     if (error) onToast(error.message)
-    else { await notifyOrderEvent(task.order_id, 'delivery_dispatched'); onToast('Pickup recorded. The buyer can now share their one-time handover code.'); await load() }
+    else { await notifyOrderEvent(task.order_id, 'delivery_dispatched'); onToast('Pickup recorded. At handover, confirm the buyer’s name and order number in person.'); await load() }
     setBusy('')
   }
 
@@ -211,16 +222,54 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     setBusy('')
   }
 
-  async function verify(task: DeliveryTask) {
+  async function confirmHandover(task: DeliveryTask) {
     if (busy) return
+    if (!window.confirm(`Confirm you are physically with the buyer and have checked their name against order ${task.order_number}?`)) return
     setBusy(task.delivery_id)
-    const { data, error } = await db.rpc('agent_verify_delivery_code', {
-      p_delivery_id: task.delivery_id,
-      p_code: codeInputs[task.delivery_id] ?? '',
+    const { data, error } = await db.rpc('agent_confirm_delivery_handover', { p_delivery_id: task.delivery_id })
+    if (error) onToast(error.message)
+    else if (data?.success) { await notifyOrderEvent(task.order_id, 'delivery_completed'); onToast(data.message || 'Handover recorded.'); await load() }
+    else onToast(data?.message || 'Could not record handover.')
+    setBusy('')
+  }
+
+  async function savePayoutAccount() {
+    if (accountBusy) return
+    setAccountBusy(true)
+    const { error } = await db.rpc('agent_save_payout_account', {
+      p_bank_name: bankName, p_account_name: accountName, p_account_number: accountNumber,
     })
     if (error) onToast(error.message)
-    else if (data?.success) { await notifyOrderEvent(task.order_id, 'delivery_completed'); onToast(data.message || 'Delivery verified.'); setCodeInputs(current => ({ ...current, [task.delivery_id]: '' })); await load() }
-    else onToast(data?.message || 'Could not verify that code.')
+    else { setAccountNumber(''); onToast('Bank details saved securely.'); await load() }
+    setAccountBusy(false)
+  }
+
+  async function requestWithdrawal() {
+    if (busy || !earnings?.available_kobo) return
+    if (!earnings.account) { onToast('Add your bank details before requesting a withdrawal.'); return }
+    if (!window.confirm(`Request withdrawal of ${new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(earnings.available_kobo/100)}?`)) return
+    setBusy('withdrawal')
+    const { data, error } = await db.rpc('agent_request_withdrawal')
+    if (error) onToast(error.message)
+    else {
+      onToast('Withdrawal request submitted. Admins have been notified.')
+      const requestId = typeof data?.id === 'string' ? data.id : ''
+      if (requestId) {
+        const { error: notifyError } = await db.functions.invoke('notify-agent-withdrawal-admins', { body: { request_id: requestId } })
+        if (notifyError) console.warn('Withdrawal saved, but WhatsApp admin alert could not be sent:', notifyError.message)
+      }
+      await load()
+    }
+    setBusy('')
+  }
+
+  async function cancelWithdrawal(requestId: string) {
+    if (busy) return
+    if (!window.confirm('Cancel this withdrawal request? The earnings will become available again.')) return
+    setBusy('withdrawal')
+    const { error } = await db.rpc('agent_cancel_withdrawal', { p_request_id: requestId })
+    if (error) onToast(error.message)
+    else { onToast('Withdrawal request cancelled.'); await load() }
     setBusy('')
   }
 
@@ -237,6 +286,30 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
       <p>Apply to become a delivery agent, manage your approval, and accept nearby campus deliveries. The first approved agent to accept an open job secures it.</p>
       {(loading || busy === 'apply') && <div className="delivery-agent-floating-loader" role="status" aria-live="polite"><span className="delivery-agent-loader-orb"/><span>{busy === 'apply' ? 'Submitting your application securely…' : 'Loading your Errand account…'}</span></div>}
       {!user ? <div className="dashboard-empty"><b>Sign in to continue.</b><span>Sign in or create an account to submit your separate Errand agent application. Marketplace seller approval does not grant delivery-agent access.</span></div> : loading ? <div className="delivery-agent-loading-state"><span className="delivery-agent-loader-orb"/><b>Loading your Errand account</b><span>Checking your application and delivery access…</span></div> : loadError && !agent ? <div className="delivery-agent-load-error" role="alert"><b>We couldn’t load your Errand account.</b><span>{loadError}</span><button type="button" className="confirmation-secondary" onClick={() => void load()}>Try again</button></div> : agent?.status === 'suspended' ? <div className="delivery-agent-confirmation" role="status"><div className="delivery-agent-confirmation-icon">×</div><span className="eyebrow">APPLICATION UPDATE</span><h3>{agent.identity_verified_at ? 'Your agent access is suspended.' : 'Your application was not approved.'}</h3><p>{agent.identity_verified_at ? 'Your Errand agent access is currently unavailable. Contact tradR. support if you need clarification.' : 'The review team could not approve your application at this time. Contact tradR. support if you would like clarification.'}</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b>Not approved</b></div></div> : agent?.status === 'pending' ? <div className="delivery-agent-confirmation" role="status" aria-live="polite"><div className="delivery-agent-confirmation-icon">✓</div><span className="eyebrow">APPLICATION SUBMITTED</span><h3>{applicationSubmitted ? 'You’re officially in the review queue.' : 'Your application is with us.'}</h3><p>Thanks, {agent.display_name}. We’ve securely received your LCU student proof and selfie. The tradR. team will review your details. We’ll notify you in this portal, by email, and on WhatsApp when the team makes a decision.</p><div className="delivery-agent-confirmation-details"><span>Applicant</span><b>{agent.display_name}</b><span>WhatsApp number</span><b>{agent.phone}</b><span>Current status</span><b className="delivery-agent-pending-status">Pending review</b></div><div className="delivery-agent-email-status">{applicationEmailState === 'sending' ? 'Sending your confirmation email…' : applicationEmailState === 'sent' ? '✓ Confirmation email sent. Check your inbox.' : applicationEmailState === 'failed' ? 'Your application is saved, but the email could not be sent yet.' : 'Your application is saved securely.'}</div>{applicationEmailState !== 'sent' && <button type="button" className="confirmation-secondary" disabled={applicationEmailState === 'sending'} onClick={() => void sendApplicationEmail()}>{applicationEmailState === 'sending' ? 'Sending…' : 'Send confirmation email'}</button>}<button type="button" className="confirmation-secondary" onClick={() => void load()}>Refresh application status</button></div> : agent?.status === 'approved' ? <>
+        <section className="delivery-agent-finance">
+          <div className="section-topline"><span>YOUR EARNINGS</span><button type="button" onClick={() => void load()} disabled={loading}>Refresh</button></div>
+          <div className="delivery-agent-finance-grid">
+            <article><span>TOTAL EARNED</span><b>{new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((earnings?.total_earned_kobo ?? 0)/100)}</b></article>
+            <article><span>AVAILABLE</span><b>{new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((earnings?.available_kobo ?? 0)/100)}</b></article>
+            <article><span>PENDING WITHDRAWAL</span><b>{new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((earnings?.pending_withdrawal_kobo ?? 0)/100)}</b></article>
+            <article><span>PAID OUT</span><b>{new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((earnings?.paid_kobo ?? 0)/100)}</b></article>
+          </div>
+          <div className="delivery-agent-bank-card">
+            <b>Bank details for withdrawals</b>
+            {earnings?.account && <small>{earnings.account.account_name} · {earnings.account.bank_name} · •••• {earnings.account.account_last4}</small>}
+            <div className="delivery-agent-bank-fields">
+              <label>Bank name<input value={bankName} onChange={event => setBankName(event.target.value)} placeholder="e.g. Access Bank" maxLength={100}/></label>
+              <label>Account name<input value={accountName} onChange={event => setAccountName(event.target.value)} placeholder="Name on bank account" maxLength={120}/></label>
+              <label>10-digit account number<input value={accountNumber} onChange={event => setAccountNumber(event.target.value.replace(/\D/g,'').slice(0,10))} inputMode="numeric" placeholder={earnings?.account ? 'Enter to update account number' : '0123456789'} maxLength={10}/></label>
+            </div>
+            <button type="button" className="confirmation-secondary" disabled={accountBusy || bankName.trim().length<2 || accountName.trim().length<2 || accountNumber.length!==10} onClick={() => void savePayoutAccount()}>{accountBusy ? 'Saving…' : earnings?.account ? 'Update bank details' : 'Save bank details'}</button>
+          </div>
+          <button type="button" className="seller-order-action" disabled={!!busy || loading || !earnings?.available_kobo || !earnings.account || earnings.requests.some(item => ['requested','approved'].includes(item.status))} onClick={() => void requestWithdrawal()}>{busy === 'withdrawal' ? 'Please wait…' : 'Request withdrawal'} <span>↗</span></button>
+          <div className="delivery-agent-withdrawal-history">
+            <div className="section-topline"><span>WITHDRAWAL HISTORY</span></div>
+            {earnings?.requests?.length ? earnings.requests.map(item => <article key={item.id}><div><b>{new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(item.amount_kobo/100)}</b><small>{new Date(item.requested_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})} · {item.transfer_reference ? 'Transfer: '+item.transfer_reference : 'Request '+item.id.slice(0,8).toUpperCase()}</small>{item.admin_note && <small>Admin note: {item.admin_note}</small>}</div><span className={'dashboard-status '+(item.status==='paid'?'':'pending')}>{item.status.toUpperCase()}</span>{item.status==='requested' && <button type="button" className="danger-link" disabled={!!busy} onClick={() => void cancelWithdrawal(item.id)}>Cancel</button>}</article>) : <div className="dashboard-empty">No withdrawal requests yet.</div>}
+          </div>
+        </section>
         <div className="seller-orders-summary"><article><span>OPEN JOBS</span><b>{availableTasks.length}</b></article><article><span>YOUR ACTIVE TASKS</span><b>{assignedTasks.filter(task => !['delivered', 'failed', 'cancelled'].includes(task.delivery_status)).length}</b></article></div>
         <section className="delivery-agent-jobs">
           <div className="section-topline"><span>AVAILABLE NOW</span><span>FIRST ACCEPTANCE WINS</span></div>
@@ -254,8 +327,8 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
             <div className="seller-order-delivery"><b>Drop-off address</b><span>{task.destination?.address || 'Address not supplied'}</span>{task.destination?.instructions && <small>Instructions: {task.destination.instructions}</small>}</div>
             <div className="seller-order-buyer"><b>{task.buyer_name || 'Buyer'}</b>{task.buyer_phone && <a href={`tel:${task.buyer_phone}`}>{task.buyer_phone}</a>}</div>
             {task.delivery_status === 'assigned' && <button type="button" className="seller-order-action" disabled={!!busy} onClick={() => void markPickedUp(task)}>{busy === task.delivery_id ? 'Updating…' : 'Confirm pickup'} <span>↗</span></button>}
-            {task.delivery_status === 'picked_up' && <div className="delivery-agent-verify"><label>Buyer’s 8-character handover code<input value={codeInputs[task.delivery_id] ?? ''} onChange={event => setCodeInputs(current => ({ ...current, [task.delivery_id]: event.target.value.toUpperCase().slice(0, 8) }))} autoComplete="off" maxLength={8} placeholder="Enter code"/></label><button type="button" className="seller-order-action" disabled={!!busy || (codeInputs[task.delivery_id] ?? '').length !== 8} onClick={() => void verify(task)}>{busy === task.delivery_id ? 'Verifying…' : 'Verify handover'} <span>↗</span></button></div>}
-            {task.delivery_status === 'delivered' && <div className="buyer-order-complete">✓ Handover verified</div>}
+            {task.delivery_status === 'picked_up' && <div className="delivery-agent-manual-check"><b>Before handover, check in person</b><span>Ask the buyer’s name and compare it with <strong>{task.buyer_name || 'the order details'}</strong>. Ask the buyer to confirm order number <strong>{task.order_number}</strong>.</span><button type="button" className="seller-order-action" disabled={!!busy} onClick={() => void confirmHandover(task)}>{busy === task.delivery_id ? 'Recording…' : 'Confirm handover'} <span>↗</span></button></div>}
+            {task.delivery_status === 'delivered' && <div className="buyer-order-complete">✓ Handover recorded · awaiting buyer receipt confirmation</div>}
             {['assigned', 'picked_up'].includes(task.delivery_status) && <details className="delivery-agent-issue">
               <summary>Report a delivery problem</summary>
               <label>Issue type<select value={issueReasons[task.delivery_id] || 'other'} onChange={event => setIssueReasons(current => ({ ...current, [task.delivery_id]: event.target.value }))}>

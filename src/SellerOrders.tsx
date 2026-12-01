@@ -49,7 +49,6 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
   const [filter, setFilter] = useState<'all' | 'new' | 'active' | 'done'>('all')
   const [acceptsTradrDelivery, setAcceptsTradrDelivery] = useState(true)
   const [deliveryPreferenceBusy, setDeliveryPreferenceBusy] = useState(false)
-  const [handoverCodes, setHandoverCodes] = useState<Record<string, string>>({})
   const [deliveryChoices, setDeliveryChoices] = useState<Record<string, 'seller' | 'tradr'>>({})
 
   const loadOrders = useCallback(async () => {
@@ -111,25 +110,24 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
     }
   }
 
-  async function verifySellerHandover(order: SellerOrder) {
+  async function confirmSellerHandover(order: SellerOrder) {
     if (busyId) return
-    const code = (handoverCodes[order.id] || '').trim().toUpperCase()
-    if (code.length !== 8) { onToast('Enter the buyer’s 8-character handover code.'); return }
+    const buyerName = order.buyer_contact_snapshot?.name || 'the buyer'
+    if (!window.confirm(`Confirm you are physically with ${buyerName} and have checked their name and order number ${order.public_order_number}?`)) return
     setBusyId(order.id)
     try {
-      const { data, error } = await db.rpc('seller_verify_delivery_code', { p_order_id: order.id, p_code: code })
+      const { data, error } = await db.rpc('seller_confirm_delivery_handover', { p_order_id: order.id })
       if (error) throw error
-      if (!data?.success) { onToast(data?.message || 'Could not verify this handover.'); return }
-      setHandoverCodes(current => ({ ...current, [order.id]: '' }))
+      if (!data?.success) throw new Error(data?.message || 'Could not record this handover.')
       const { data: event } = await db.from('order_events').select('id').eq('order_id', order.id).eq('event_type', 'delivery_completed').order('created_at', { ascending: false }).limit(1).maybeSingle()
       if (event?.id) {
         const { error: pushError } = await db.functions.invoke('notify-order-chat', { body: { event_id: event.id } })
-        if (pushError) console.warn('Handover verified, but buyer push alert could not be sent:', pushError.message)
+        if (pushError) console.warn('Handover saved, but buyer push alert could not be sent:', pushError.message)
       }
-      onToast(data.message || 'Handover verified.')
+      onToast(data.message || 'Handover recorded. The buyer can now confirm receipt.')
       await loadOrders()
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'Could not verify this handover.')
+      onToast(error instanceof Error ? error.message : 'Could not record this handover.')
     } finally { setBusyId('') }
   }
 
@@ -139,7 +137,7 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
     const canChooseTradr = acceptsTradrDelivery && (order.buyer_contact_snapshot?.delivery_address || '').trim().length >= 5
     const selectedDeliveryMethod = deliveryChoices[order.id] === 'tradr' && canChooseTradr ? 'tradr' : 'seller'
     const confirmText = action.status === 'dispatched'
-      ? 'Confirm that this seller-managed order is leaving your shop. The buyer will generate a one-time handover code for the delivery person to verify at handover.'
+      ? 'Confirm that this seller-managed order is leaving your shop. At handover, you will confirm the buyer’s name and order number in person.'
       : action.status === 'accepted'
         ? selectedDeliveryMethod === 'tradr'
           ? 'Accept this order with tradR. Errand delivery? ₦1,000 will be deducted from your seller proceeds. The buyer will not be charged a delivery fee.'
@@ -206,7 +204,7 @@ export default function SellerOrders({ db, vendorId, onToast, onOpenChat }: { db
         {order.buyer_note && <div className="seller-order-note"><b>Buyer’s note</b><span>{order.buyer_note}</span></div>}
         <div className="seller-order-finance"><span>Items total <b>{money(Number(order.items_subtotal_kobo))}</b></span><span>tradR commission (5%) <b>−{money(Number(order.marketplace_commission_kobo))}</b></span>{order.delivery_method === 'tradr' && <span>tradR Errand fee (seller-paid) <b>−{money(Number(order.delivery_fee_kobo))}</b></span>}<span className="seller-order-net">Your sale proceeds <b>{money(Number(order.seller_net_kobo))}</b></span></div>
         {action && <button type="button" className="seller-order-action" disabled={busyId === order.id} onClick={() => void updateStatus(order)}>{busyId === order.id ? 'Updating…' : action.label} <span>↗</span></button>}
-        {order.delivery_method === 'seller' && order.order_status === 'dispatched' && <div className="delivery-agent-verify seller-handover-verify"><label>Buyer’s 8-character handover code<input value={handoverCodes[order.id] || ''} onChange={event => setHandoverCodes(current => ({ ...current, [order.id]: event.target.value.toUpperCase().slice(0, 8) }))} autoComplete="off" maxLength={8} placeholder="Enter code" /></label><button type="button" className="seller-order-action" disabled={!!busyId || (handoverCodes[order.id] || '').length !== 8} onClick={() => void verifySellerHandover(order)}>{busyId === order.id ? 'Verifying…' : 'Verify handover'} <span>↗</span></button></div>}
+        {order.delivery_method === 'seller' && order.order_status === 'dispatched' && <div className="delivery-agent-manual-check"><b>Manual handover check</b><span>Confirm the buyer’s name <strong>{order.buyer_contact_snapshot?.name || 'with the buyer'}</strong> and ask them to confirm order number <strong>{order.public_order_number}</strong>.</span><button type="button" className="seller-order-action" disabled={!!busyId} onClick={() => void confirmSellerHandover(order)}>{busyId === order.id ? 'Recording…' : 'Confirm handover'} <span>↗</span></button></div>}
         {order.delivery_method === 'tradr' && order.order_status === 'ready_for_handover' && <><p className="seller-order-agent-note">Your part is done. The delivery is open to approved agents. The first one to accept gets it.</p><button type="button" className="seller-order-action seller-order-alert-retry" disabled={!!busyId} onClick={() => void resendAgentAlert(order)}>{busyId === order.id ? 'Sending alert…' : 'Resend agent alert'} <span>↗</span></button></>}
       </article>
     })}</div> : <div className="seller-orders-empty"><b>{filter === 'new' ? 'No new orders.' : filter === 'active' ? 'Nothing being processed.' : filter === 'done' ? 'No completed orders yet.' : 'Your first order will appear here.'}</b><p>When a buyer completes payment, their order and the items they purchased will show up here.</p></div>}

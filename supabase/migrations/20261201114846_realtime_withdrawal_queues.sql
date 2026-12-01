@@ -1,0 +1,2 @@
+alter publication supabase_realtime add table public.seller_withdrawal_requests;
+alter publication supabase_realtime add table public.delivery_agent_withdrawal_requests;

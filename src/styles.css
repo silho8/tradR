@@ -709,17 +709,11 @@
 .delivery-agent-verify{display:grid;gap:9px;padding:12px;background:#f5f8ef;border-radius:6px}
 .delivery-agent-verify>label input{text-transform:uppercase;letter-spacing:.2em;font-weight:900}
 .buyer-order-code-button{justify-self:start;padding:8px 11px;border:1px solid #cbd8b9;border-radius:4px;background:#fff;color:#536c35;font-size:9px;font-weight:900}
-.buyer-delivery-code{display:grid;gap:5px;padding:12px;border:1px dashed #a8bd82;border-radius:5px;background:#f5f8ed}
-.buyer-delivery-code>span{font-size:7px;letter-spacing:.12em;font-weight:900;color:#647d3b}
-.buyer-delivery-code>b{font-size:25px;letter-spacing:.2em;color:var(--navy)}
-.buyer-delivery-code>small{font-size:8px;line-height:1.5;color:#6f7f75}
 .admin-tabs{overflow-x:auto}
 .admin-tabs button{white-space:nowrap}
 .theme-dark .delivery-agent-modal{background:#17232d;color:#e4edf1}
 .theme-dark .delivery-agent-application>label,.theme-dark .delivery-agent-verify>label{color:#e4edf1}
 .theme-dark .delivery-agent-application input,.theme-dark .delivery-agent-verify input,.theme-dark .admin-item select{background:#1d2c35;border-color:#354650;color:#e4edf1}
-.theme-dark .delivery-agent-verify,.theme-dark .buyer-delivery-code{background:#1d3027;border-color:#536b45}
-.theme-dark .buyer-delivery-code>b{color:#e4edf1}
 @media(max-width:600px){.delivery-agent-modal{padding:26px 19px 22px;max-height:calc(100dvh - 18px)}.delivery-agent-task-list{max-height:54dvh}}
 
 /* Push permission is requested once during signed-in onboarding, not buried in settings. */
@@ -1822,3 +1816,30 @@ button,a,.category-pill,.listing-card,.admin-sidebar .admin-tabs button{ -webkit
  .admin-route-backdrop .admin-sidebar .admin-tabs button{grid-template-columns:22px minmax(0,1fr) auto;padding:9px 8px;font-size:11px}
  .admin-route-backdrop .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Manual in-person handover verification */
+.delivery-agent-manual-check,.buyer-delivery-manual-check{display:grid;gap:7px;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft,#f5f7f2);font-size:12px;line-height:1.55}
+.delivery-agent-manual-check>b,.buyer-delivery-manual-check>b{font-size:11px;font-weight:850;letter-spacing:.04em}
+.delivery-agent-manual-check>span,.buyer-delivery-manual-check>span{color:var(--muted)}
+.delivery-agent-manual-check strong,.buyer-delivery-manual-check strong{color:var(--text,var(--navy))}
+.delivery-agent-finance{display:grid;gap:13px;margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--surface,#fff)}
+.delivery-agent-finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.delivery-agent-finance-grid article{display:grid;gap:5px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft,#f7f8f5)}
+.delivery-agent-finance-grid article>span{font-size:8px;font-weight:850;letter-spacing:.09em;color:var(--muted)}
+.delivery-agent-finance-grid article>b{font-size:clamp(16px,4vw,22px);letter-spacing:-.035em;overflow-wrap:anywhere}
+.delivery-agent-bank-card{display:grid;gap:10px;padding-top:5px}
+.delivery-agent-bank-card>b{font-size:13px}
+.delivery-agent-bank-card>small{color:var(--muted);font-size:11px}
+.delivery-agent-bank-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.delivery-agent-bank-fields label{display:grid;gap:5px;font-size:10px;font-weight:750}
+.delivery-agent-bank-fields label:last-child{grid-column:1/-1}
+.delivery-agent-bank-fields input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--text,var(--navy));font:inherit}
+.delivery-agent-withdrawal-history{display:grid;gap:9px}
+.delivery-agent-withdrawal-history>article{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
+.delivery-agent-withdrawal-history>article>div{display:grid;gap:4px;min-width:0}
+.delivery-agent-withdrawal-history>article small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.admin-agent-withdrawals{display:grid;gap:12px;margin-top:18px}
+.admin-agent-withdrawal-row{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.admin-agent-withdrawal-row>small{overflow-wrap:anywhere}
+@media(max-width:560px){.delivery-agent-bank-fields{grid-template-columns:1fr}.delivery-agent-bank-fields label:last-child{grid-column:auto}.delivery-agent-finance{padding:12px}.delivery-agent-finance-grid article{padding:10px}}

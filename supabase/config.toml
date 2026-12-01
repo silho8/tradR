@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.notify-delivery-agents]
 verify_jwt = true
+
+[functions.notify-agent-withdrawal-admins]
+verify_jwt = true
