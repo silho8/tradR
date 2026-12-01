@@ -2044,3 +2044,134 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 .delivery-agent-email-error{display:block;margin:2px 0 8px;color:#a0443c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 /* Keep seller-supplied long titles readable without letting card layouts stretch. */
 .listing-title,.listing-title-static{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.4;max-height:2.8em;overflow-wrap:anywhere;word-break:normal}
+
+/* Mobile category carousel: fixed-width icon tiles with contained labels. */
+@media (max-width: 600px) {
+  .mobile-home-categories {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch;
+    gap: 10px !important;
+    margin: 0 -16px !important;
+    padding: 3px 16px 12px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-home-categories::-webkit-scrollbar { display: none; }
+  .mobile-home-category {
+    box-sizing: border-box;
+    display: flex !important;
+    flex: 0 0 82px !important;
+    width: 82px;
+    min-width: 82px;
+    min-height: 91px !important;
+    height: 91px;
+    flex-direction: column !important;
+    justify-content: center;
+    align-items: center;
+    gap: 7px !important;
+    padding: 9px 5px 8px !important;
+    border: 1px solid var(--line);
+    border-radius: 14px !important;
+    background: var(--paper);
+    color: var(--navy);
+    scroll-snap-align: start;
+    white-space: normal !important;
+    overflow: hidden;
+  }
+  .mobile-home-category > span {
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: #edf3e2 !important;
+    color: #607d32;
+  }
+  .mobile-home-category > span svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  .mobile-home-category small {
+    display: -webkit-box !important;
+    width: 100%;
+    max-width: 100% !important;
+    min-height: 2.25em;
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 9px !important;
+    font-weight: 700;
+    line-height: 1.12 !important;
+    text-align: center;
+    white-space: normal !important;
+    overflow-wrap: normal;
+    word-break: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .mobile-home-category.active {
+    border-color: #b8d17f !important;
+    background: #f0f6e4 !important;
+    box-shadow: 0 4px 13px rgba(90, 120, 42, .10);
+  }
+  .mobile-home-category.active > span {
+    background: #dcebbd !important;
+    color: #385321;
+  }
+  .theme-dark .mobile-home-category {
+    background: #1b2932;
+    border-color: #3a4b55;
+    color: #e4edf1;
+  }
+  .theme-dark .mobile-home-category > span { background: #2a3a31 !important; color: #c8f169; }
+  .theme-dark .mobile-home-category.active { background: #293c2b !important; border-color: #78964a !important; }
+  .theme-dark .mobile-home-category.active > span { background: #3c5432 !important; }
+
+  .public-shop-topbar { gap: 12px; }
+  .public-shop-back {
+    min-height: 38px;
+    max-width: 54%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .public-shop-back svg { flex: 0 0 auto; transform: rotate(180deg); }
+  .public-shop-back span { overflow: hidden; text-overflow: ellipsis; }
+  .theme-dark .public-shop-back { background: #1b2932; border-color: #3a4b55; color: #e4edf1; }
+}
+.public-shop-back { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; }
+.public-shop-back svg { transform: rotate(180deg); }
+.modal-back-button {
+  width: 42px !important;
+  height: 42px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(16,42,67,.14) !important;
+  border-radius: 14px !important;
+  background: rgba(255,255,255,.96) !important;
+  color: var(--navy) !important;
+  box-shadow: 0 5px 18px rgba(16,42,67,.12) !important;
+}
+.modal-back-button:not(:has(svg)) { font-size: 0 !important; }
+.modal-back-button:not(:has(svg))::before {
+  content: "←";
+  font-size: 23px;
+  line-height: 1;
+}
