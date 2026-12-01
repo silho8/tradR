@@ -2186,3 +2186,25 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
   .buyer-orders-title-actions button{white-space:nowrap}
   .buyer-orders-title-actions .buyer-orders-shop-action{background:var(--lime);border-color:var(--lime);color:var(--navy)}
 }
+
+/* The cart is a full-screen task, but the five-tab mobile navigation must remain visible. */
+@media (max-width: 600px) {
+  .cart-backdrop {
+    inset: 0 0 calc(68px + env(safe-area-inset-bottom)) !important;
+    z-index: 80 !important;
+  }
+  .cart-backdrop .cart-modal {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: calc(26px + env(safe-area-inset-top)) 20px 24px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+  }
+  .mobile-bottom-nav {
+    z-index: 100 !important;
+  }
+}
