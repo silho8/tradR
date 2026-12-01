@@ -45,13 +45,14 @@ function eventLabel(event: OrderEvent) {
   return event.event_type.replaceAll('_', ' ')
 }
 
-export default function BuyerOrders({ db, user, open, onOpenChange, onToast, onOpenChat }: {
+export default function BuyerOrders({ db, user, open, onOpenChange, onToast, onOpenChat, sellerAction }: {
   db: SupabaseClient
   user: { id: string } | null
   open: boolean
   onOpenChange: (open: boolean) => void
   onToast: (message: string) => void
   onOpenChat: (orderId: string) => void
+  sellerAction?: () => void
 }) {
   const [orders, setOrders] = useState<BuyerOrder[]>([])
   const [loading, setLoading] = useState(false)
@@ -132,7 +133,7 @@ export default function BuyerOrders({ db, user, open, onOpenChange, onToast, onO
         <button type="button" className="modal-close modal-back-button" onClick={() => onOpenChange(false)} aria-label="Close orders">←</button>
         <div className="modal-brand-mark">t<span>.</span></div>
         <span className="eyebrow">YOUR TRADR. PURCHASES</span>
-        <div className="buyer-orders-title-row"><h2 id="buyer-orders-heading">My orders.</h2><button type="button" onClick={() => void loadOrders()} disabled={loading}>↻ Refresh</button></div>
+        <div className="buyer-orders-title-row"><h2 id="buyer-orders-heading">My orders.</h2><div className="buyer-orders-title-actions">{sellerAction && <button type="button" className="buyer-orders-shop-action" onClick={sellerAction}>My shop <span>↗</span></button>}<button type="button" onClick={() => void loadOrders()} disabled={loading}>↻ Refresh</button></div></div>
         <p>Follow each order from payment through handover. Your order history is private to your account.</p>
         <div className="buyer-orders-filters">{(['all', 'active', 'completed'] as const).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value === 'all' ? `All · ${orders.length}` : value === 'active' ? `In progress · ${activeCount}` : 'Past orders'}</button>)}</div>
         {loading ? <div className="buyer-orders-empty">Loading your orders…</div> : visible.length ? <div className="buyer-orders-list">{visible.map(order => {

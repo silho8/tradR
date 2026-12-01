@@ -208,7 +208,7 @@
   html{scroll-padding-top:74px;overscroll-behavior-y:contain}
   body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
   .app-shell{padding-top:env(safe-area-inset-top)}
-  .app-shell:has(.modal-backdrop) .mobile-bottom-nav{display:none}
+  .app-shell:has(.modal-backdrop:not(.cart-backdrop):not(.buyer-orders-backdrop):not(.settings-backdrop)) .mobile-bottom-nav{display:none}
   .modal-backdrop:has(.form-modal),.modal-backdrop:has(.detail-modal){inset:0;padding:0;align-items:stretch;justify-content:stretch;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
   .modal-backdrop .form-modal,.modal-backdrop .detail-modal{width:100%;max-width:none;height:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
   .modal-backdrop .form-modal{padding:calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
@@ -2174,4 +2174,15 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
   content: "←";
   font-size: 23px;
   line-height: 1;
+}
+
+
+/* Keep the primary mobile navigation available in the main shopping flows. */
+@media(max-width:600px){
+  .settings-modal{padding-top:calc(76px + env(safe-area-inset-top))!important}
+  .mobile-bottom-nav{z-index:90}
+  .cart-modal,.buyer-orders-modal,.settings-modal{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+  .buyer-orders-title-actions{display:flex;align-items:center;gap:7px}
+  .buyer-orders-title-actions button{white-space:nowrap}
+  .buyer-orders-title-actions .buyer-orders-shop-action{background:var(--lime);border-color:var(--lime);color:var(--navy)}
 }
