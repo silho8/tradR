@@ -267,7 +267,6 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
     {open && <div className="modal-backdrop cart-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false) }}>
       <section className="form-modal cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-heading">
         <button type="button" className="modal-close modal-back-button" onClick={() => setOpen(false)} aria-label="Close cart">×</button>
-        <div className="modal-brand-mark">t<span>.</span></div>
         <span className="eyebrow">SHOPPING CART</span>
         <h2 id="cart-heading">Your cart.</h2>
         {lines.length ? <>

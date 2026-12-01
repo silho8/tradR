@@ -131,7 +131,6 @@ export default function BuyerOrders({ db, user, open, onOpenChange, onToast, onO
     {open && <div className="modal-backdrop buyer-orders-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onOpenChange(false) }}>
       <section className="form-modal buyer-orders-modal" role="dialog" aria-modal="true" aria-labelledby="buyer-orders-heading">
         <button type="button" className="modal-close modal-back-button" onClick={() => onOpenChange(false)} aria-label="Close orders">←</button>
-        <div className="modal-brand-mark">t<span>.</span></div>
         <span className="eyebrow">YOUR TRADR. PURCHASES</span>
         <div className="buyer-orders-title-row"><h2 id="buyer-orders-heading">My orders.</h2><div className="buyer-orders-title-actions">{sellerAction && <button type="button" className="buyer-orders-shop-action" onClick={sellerAction}>My shop <span>↗</span></button>}<button type="button" onClick={() => void loadOrders()} disabled={loading}>↻ Refresh</button></div></div>
         <p>Follow each order from payment through handover. Your order history is private to your account.</p>
