@@ -158,8 +158,13 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
       if (!user) { onRequireSignIn(); return }
       void loadCart().then(() => setOpen(true)).catch(error => onToast(error instanceof Error ? error.message : 'Could not open your cart.'))
     }
+    const handleClose = () => setOpen(false)
     window.addEventListener('tradr:open-cart', handleOpen)
-    return () => window.removeEventListener('tradr:open-cart', handleOpen)
+    window.addEventListener('tradr:close-cart', handleClose)
+    return () => {
+      window.removeEventListener('tradr:open-cart', handleOpen)
+      window.removeEventListener('tradr:close-cart', handleClose)
+    }
   }, [loadCart, onRequireSignIn, onToast, user])
 
   useEffect(() => {

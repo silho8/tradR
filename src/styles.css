@@ -2208,3 +2208,22 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
     z-index: 100 !important;
   }
 }
+
+/* Keep the cart above the page but stop it from covering the persistent mobile navigation. */
+@media (max-width: 600px) {
+  .cart-backdrop {
+    inset: 0 0 calc(64px + env(safe-area-inset-bottom)) !important;
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  .cart-backdrop .cart-modal {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+  }
+  .mobile-bottom-nav { z-index: 1000 !important; }
+}
