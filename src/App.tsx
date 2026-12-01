@@ -904,6 +904,9 @@ export default function App() {
           : 'The browser prompt was dismissed. Tap Continue to try again.')
         return
       }
+      // Permission is already granted at this point. Dismiss onboarding immediately;
+      // subscription persistence can take longer or fail independently.
+      setPushPromptOpen(false)
       const registration = await navigator.serviceWorker.ready
       const subscription = await registration.pushManager.getSubscription() ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeBase64Url(vapidPublicKey) })
       const json = subscription.toJSON()
@@ -914,7 +917,10 @@ export default function App() {
       setPushEnabled(true)
       setPushPromptOpen(false)
       setToast(pushPromptAudience === 'admin' ? 'Admin notifications are enabled on this device.' : pushPromptAudience === 'agent' ? 'Errand notifications are enabled on this device.' : 'Shop notifications are enabled on this device.')
-    } catch (err) { setToast(err instanceof Error ? err.message : 'Could not enable push notifications.') }
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'Could not finish registering this device.'
+      setToast(Notification.permission === 'granted' ? `Browser permission is enabled, but tradR could not finish setting up alerts: ${detail}` : detail)
+    }
     finally { setPushBusy(false) }
   }
 
