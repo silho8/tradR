@@ -109,6 +109,7 @@ export default function App() {
   const [deliveryAgentOpen, setDeliveryAgentOpen] = useState(() => isErrandAppRoute())
   const isErrandRoute = isErrandAppRoute()
   const isAdminRoute = isAdminAppRoute()
+  const pushPromptAudience = isAdminRoute ? 'admin' : isErrandRoute ? 'agent' : 'seller'
   const [activityOpen, setActivityOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(() => isAdminAppRoute())
   const [myListings, setMyListings] = useState<Array<{ id: string; title: string; description: string; category: string; price_ngn: number; stock_quantity: number | null; image_urls: string[]; status: string; moderation_status: string; visible_until: string | null }>>([])
@@ -167,6 +168,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false)
   const [emailConfirmationLanding] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/auth/confirmed')
   const [user, setUser] = useState<{ id: string; email?: string; role?: string; accountType?: string; created_at?: string } | null>(null)
+  const shouldShowPushPrompt = pushPromptAudience === 'admin' ? user?.role === 'admin' : pushPromptAudience === 'agent' ? deliveryAgentApproved : user?.accountType === 'seller'
   const [authMode, setAuthMode] = useState<'signup' | 'signin' | 'reset' | 'recovery'>(() => window.location.pathname.replace(/\/+$/, '') === '/auth/reset-password' ? 'recovery' : 'signup')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -417,9 +419,9 @@ export default function App() {
   useEffect(() => {
     if (!authReady || !user) { setPushPromptOpen(false); return }
     const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && !!vapidPublicKey
-    const needsPush = user.accountType === 'seller' || deliveryAgentApproved
+    const needsPush = isAdminRoute ? user.role === 'admin' : isErrandRoute ? deliveryAgentApproved : user.accountType === 'seller'
     setPushPromptOpen(supported && needsPush && Notification.permission !== 'granted')
-  }, [authReady, user?.id, deliveryAgentApproved])
+  }, [authReady, user?.id, user?.role, user?.accountType, deliveryAgentApproved, isAdminRoute, isErrandRoute])
   useEffect(() => {
     if (!authReady || !isErrandAppRoute()) return
     setDeliveryAgentOpen(true)
@@ -896,7 +898,7 @@ export default function App() {
     try {
       const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission
       if (permission !== 'granted') {
-        setPushPromptOpen(user.accountType === 'seller' || deliveryAgentApproved)
+        setPushPromptOpen(isAdminRoute ? user.role === 'admin' : isErrandRoute ? deliveryAgentApproved : user.accountType === 'seller')
         setToast(permission === 'denied'
           ? 'Your browser blocked notifications. tradR cannot override that choice. You can still use the marketplace, but push alerts will not arrive unless you re-allow them in the browser.'
           : 'The browser prompt was dismissed. Tap Continue to try again.')
@@ -911,7 +913,7 @@ export default function App() {
       if (error) throw error
       setPushEnabled(true)
       setPushPromptOpen(false)
-      setToast('Notifications are on. tradR will send order updates, delivery jobs and important account alerts to this device.')
+      setToast(pushPromptAudience === 'admin' ? 'Admin notifications are enabled on this device.' : pushPromptAudience === 'agent' ? 'Errand notifications are enabled on this device.' : 'Shop notifications are enabled on this device.')
     } catch (err) { setToast(err instanceof Error ? err.message : 'Could not enable push notifications.') }
     finally { setPushBusy(false) }
   }
@@ -1217,7 +1219,7 @@ export default function App() {
       <small className="form-footnote">Keep your account details safe and contact tradR support if something does not look right.</small>
     </div>}
 
-    {pushPromptOpen && (user?.accountType === 'seller' || deliveryAgentApproved) && <div className="modal-backdrop push-onboarding-backdrop"><section className="form-modal push-onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="push-onboarding-heading"><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">IMPORTANT FOR {deliveryAgentApproved && user?.accountType !== 'seller' ? 'DELIVERY AGENTS' : 'SELLERS'}</span><h2 id="push-onboarding-heading">{deliveryAgentApproved && user?.accountType !== 'seller' ? 'Never miss a delivery job.' : 'Stay on top of your shop.'}</h2><p>{deliveryAgentApproved && user?.accountType !== 'seller' ? 'Enable notifications so you know as soon as a new tradR delivery is available, even when the app is closed.' : 'Enable notifications so you never miss a new order, payment, buyer update or important shop activity, even when tradR. is closed.'}</p><div className="push-onboarding-points">{deliveryAgentApproved && user?.accountType !== 'seller' ? <><span>New delivery opportunities</span><span>Job acceptance and pickup updates</span><span>Important delivery alerts</span></> : <><span>New orders and payment updates</span><span>Buyer and delivery updates</span><span>Important shop activity</span></>}</div>{'Notification' in window && Notification.permission === 'denied' ? <><p className="push-permission-help">Notifications are currently blocked by your browser. Open your browser’s site settings for tradrr.store, change Notifications to Allow, then return here.</p><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Checking…' : 'I’ve allowed notifications, check again'} <Icon name="arrow"/></button><small className="form-footnote">This reminder will stay until notifications are enabled.</small></> : <><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Connecting this device…' : 'Enable notifications'} <Icon name="arrow"/></button><small className="form-footnote">Your browser will ask for permission. Choose Allow. This reminder will keep appearing until you do.</small></>}</section></div>}
+    {pushPromptOpen && shouldShowPushPrompt && <div className="modal-backdrop push-onboarding-backdrop"><section className="form-modal push-onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="push-onboarding-heading"><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">{pushPromptAudience === 'admin' ? 'IMPORTANT FOR ADMINS' : pushPromptAudience === 'agent' ? 'IMPORTANT FOR DELIVERY AGENTS' : 'IMPORTANT FOR SELLERS'}</span><h2 id="push-onboarding-heading">{pushPromptAudience === 'admin' ? 'Stay ahead of marketplace activity.' : pushPromptAudience === 'agent' ? 'Never miss a delivery job.' : 'Stay on top of your shop.'}</h2><p>{pushPromptAudience === 'admin' ? 'Enable notifications for new orders, seller and agent applications, reports, withdrawal requests and important platform activity, even when the Admin app is closed.' : pushPromptAudience === 'agent' ? 'Enable notifications to hear about new delivery opportunities, job updates and important Errand account activity, even when Errand is closed.' : 'Enable notifications for new orders, payment updates, buyer messages and important shop activity, even when tradR. is closed.'}</p><div className="push-onboarding-points">{pushPromptAudience === 'admin' ? <><span>New seller and agent applications</span><span>Withdrawal and payment tasks</span><span>Reports, orders and platform alerts</span></> : pushPromptAudience === 'agent' ? <><span>New delivery opportunities</span><span>Job acceptance and pickup updates</span><span>Important Errand account alerts</span></> : <><span>New orders and payment updates</span><span>Buyer messages and delivery updates</span><span>Important shop activity</span></>}</div>{'Notification' in window && Notification.permission === 'denied' ? <><p className="push-permission-help">Notifications are currently blocked by your browser. Open your browser’s site settings for {window.location.hostname}, change Notifications to Allow, then return here.</p><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Checking…' : 'I’ve allowed notifications, check again'} <Icon name="arrow"/></button><small className="form-footnote">This reminder will stay until notifications are enabled.</small></> : <><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Connecting this device…' : 'Enable notifications'} <Icon name="arrow"/></button><small className="form-footnote">Your browser will ask for permission. Choose Allow. This reminder will keep appearing until you do.</small></>}</section></div>}
 
     {toast && !paymentReturn && !confirmation && <div className="toast-message" role="status"><span><Icon name="check" size={17}/></span>{toast}<button onClick={() => setToast('')} aria-label="Dismiss"><Icon name="close" size={16}/></button></div>}
   </div>
