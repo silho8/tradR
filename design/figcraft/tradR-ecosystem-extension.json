@@ -1,0 +1,6066 @@
+[
+  {
+    "command": "frame.create",
+    "as": "buyer_desktop",
+    "params": {
+      "name": "BUYER 06 · Desktop marketplace",
+      "x": 0,
+      "y": 4880,
+      "width": 1440,
+      "height": 1000,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 20,
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "top nav",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 88,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 0,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "tradR icon",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 44,
+      "y": 26,
+      "width": 31,
+      "height": 31,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 9
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "tradR t",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "t",
+      "x": 52,
+      "y": 27,
+      "width": 15,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 23,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "tradR word",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "tradR.",
+      "x": 86,
+      "y": 30,
+      "width": 100,
+      "height": 24,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "campus label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "LEAD CITY UNIVERSITY",
+      "x": 205,
+      "y": 37,
+      "width": 190,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "desktop search",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 430,
+      "y": 21,
+      "width": 500,
+      "height": 46,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 12,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "desktop search placeholder",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "⌕  Search products, shops and campus services",
+      "x": 448,
+      "y": 35,
+      "width": 460,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav explore",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Explore",
+      "x": 1000,
+      "y": 36,
+      "width": 70,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav orders",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "My orders",
+      "x": 1085,
+      "y": 36,
+      "width": 90,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav account",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Account",
+      "x": 1190,
+      "y": 36,
+      "width": 70,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "desktop cart bg",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1282,
+      "y": 20,
+      "width": 112,
+      "height": 46,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "desktop cart",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Cart  ·  2",
+      "x": 1290,
+      "y": 34,
+      "width": 96,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#C8F169",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "left filter panel",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 44,
+      "y": 118,
+      "width": 220,
+      "height": 820,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter title",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Explore LCU",
+      "x": 62,
+      "y": 139,
+      "width": 180,
+      "height": 24,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter campus",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Your campus community",
+      "x": 62,
+      "y": 170,
+      "width": 180,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "active filter",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 54,
+      "y": 208,
+      "width": 200,
+      "height": 39,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 9
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "✳",
+      "x": 67,
+      "y": 214,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#C8F169",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "All finds",
+      "x": 100,
+      "y": 216,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "◉",
+      "x": 67,
+      "y": 263,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Food & drinks",
+      "x": 100,
+      "y": 265,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "◈",
+      "x": 67,
+      "y": 312,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Fashion & thrift",
+      "x": 100,
+      "y": 314,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "⌘",
+      "x": 67,
+      "y": 361,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Electronics",
+      "x": 100,
+      "y": 363,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 4",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "▤",
+      "x": 67,
+      "y": 410,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 4",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Books & study",
+      "x": 100,
+      "y": 412,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 5",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "✦",
+      "x": 67,
+      "y": 459,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 5",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Beauty & hair",
+      "x": 100,
+      "y": 461,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 6",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "⌁",
+      "x": 67,
+      "y": 508,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 6",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Tech services",
+      "x": 100,
+      "y": 510,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter icon 7",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "＋",
+      "x": 67,
+      "y": 557,
+      "width": 23,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "filter label 7",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Other services",
+      "x": 100,
+      "y": 559,
+      "width": 140,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "hero banner",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 290,
+      "y": 118,
+      "width": 1104,
+      "height": 232,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 20
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "hero tag bg",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 318,
+      "y": 145,
+      "width": 260,
+      "height": 28,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "hero tag",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "MADE FOR THE LEAD CITY COMMUNITY",
+      "x": 325,
+      "y": 152,
+      "width": 246,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "hero title",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Good finds.\nRight around you.",
+      "x": 318,
+      "y": 192,
+      "width": 470,
+      "height": 76,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 34,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "hero body",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Discover student shops, everyday essentials and useful campus services.",
+      "x": 318,
+      "y": 285,
+      "width": 560,
+      "height": 20,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Regular",
+        "fill": "#D9E5EA",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "hero artwork",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1060,
+      "y": 140,
+      "width": 300,
+      "height": 188,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 16
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "hero art tile one",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1080,
+      "y": 159,
+      "width": 110,
+      "height": 150,
+      "props": {
+        "fill": "#E6EFE0",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "hero art glyph one",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "◉",
+      "x": 1108,
+      "y": 202,
+      "width": 55,
+      "height": 48,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 35,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "hero art tile two",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1204,
+      "y": 159,
+      "width": 135,
+      "height": 150,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "hero art glyph two",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "✦",
+      "x": 1244,
+      "y": 202,
+      "width": 55,
+      "height": 48,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 35,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "category heading",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Browse categories",
+      "x": 290,
+      "y": 382,
+      "width": 350,
+      "height": 26,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 18,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "category link",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "View all  →",
+      "x": 1295,
+      "y": 387,
+      "width": 95,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "Food category",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 290,
+      "y": 421,
+      "width": 166,
+      "height": 66,
+      "props": {
+        "fill": "#F3E1D5",
+        "cornerRadius": 13
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Food glyph",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "🥘",
+      "x": 302,
+      "y": 438,
+      "width": 35,
+      "height": 30,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 20,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Food label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Food",
+      "x": 345,
+      "y": 444,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "Fashion category",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 474,
+      "y": 421,
+      "width": 166,
+      "height": 66,
+      "props": {
+        "fill": "#EAE5F4",
+        "cornerRadius": 13
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Fashion glyph",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "◈",
+      "x": 486,
+      "y": 438,
+      "width": 35,
+      "height": 30,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 20,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Fashion label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Fashion",
+      "x": 529,
+      "y": 444,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "Tech category",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 658,
+      "y": 421,
+      "width": 166,
+      "height": 66,
+      "props": {
+        "fill": "#DCEAF0",
+        "cornerRadius": 13
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Tech glyph",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "⌘",
+      "x": 670,
+      "y": 438,
+      "width": 35,
+      "height": 30,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 20,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Tech label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Tech",
+      "x": 713,
+      "y": 444,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "Books category",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 842,
+      "y": 421,
+      "width": 166,
+      "height": 66,
+      "props": {
+        "fill": "#DDECCF",
+        "cornerRadius": 13
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Books glyph",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "▤",
+      "x": 854,
+      "y": 438,
+      "width": 35,
+      "height": 30,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 20,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Books label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Books",
+      "x": 897,
+      "y": 444,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "Beauty category",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1026,
+      "y": 421,
+      "width": 166,
+      "height": 66,
+      "props": {
+        "fill": "#F2E8E1",
+        "cornerRadius": 13
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Beauty glyph",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "✦",
+      "x": 1038,
+      "y": 438,
+      "width": 35,
+      "height": 30,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 20,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Beauty label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Beauty",
+      "x": 1081,
+      "y": 444,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "Services category",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1210,
+      "y": 421,
+      "width": 166,
+      "height": 66,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 13
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Services glyph",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "＋",
+      "x": 1222,
+      "y": 438,
+      "width": 35,
+      "height": 30,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 20,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Services label",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Services",
+      "x": 1265,
+      "y": 444,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "products heading",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Picked around LCU",
+      "x": 290,
+      "y": 527,
+      "width": 350,
+      "height": 26,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 18,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "products sub",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Fresh listings from active campus shops.",
+      "x": 290,
+      "y": 557,
+      "width": 500,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product card 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 290,
+      "y": 592,
+      "width": 260,
+      "height": 328,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product visual 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 299,
+      "y": 601,
+      "width": 242,
+      "height": 160,
+      "props": {
+        "fill": "#DCEAF0",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product glyph 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "◉",
+      "x": 385,
+      "y": 660,
+      "width": 70,
+      "height": 50,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 34,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product title 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Wireless earbuds",
+      "x": 305,
+      "y": 778,
+      "width": 230,
+      "height": 19,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product meta 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Mira Finds · Tech",
+      "x": 305,
+      "y": 805,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product price 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "₦18,000",
+      "x": 305,
+      "y": 839,
+      "width": 230,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product seller 0 bg",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 305,
+      "y": 878,
+      "width": 82,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product seller 0",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "LCU SHOP",
+      "x": 312,
+      "y": 885,
+      "width": 68,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product card 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 570,
+      "y": 592,
+      "width": 260,
+      "height": 328,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product visual 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 579,
+      "y": 601,
+      "width": 242,
+      "height": 160,
+      "props": {
+        "fill": "#F3E1D5",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product glyph 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "⌁",
+      "x": 665,
+      "y": 660,
+      "width": 70,
+      "height": 50,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 34,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product title 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Everyday sneakers",
+      "x": 585,
+      "y": 778,
+      "width": 230,
+      "height": 19,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product meta 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Tobi Stores · Fashion",
+      "x": 585,
+      "y": 805,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product price 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "₦24,500",
+      "x": 585,
+      "y": 839,
+      "width": 230,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product seller 1 bg",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 585,
+      "y": 878,
+      "width": 82,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product seller 1",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "LCU SHOP",
+      "x": 592,
+      "y": 885,
+      "width": 68,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product card 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 850,
+      "y": 592,
+      "width": 260,
+      "height": 328,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product visual 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 859,
+      "y": 601,
+      "width": 242,
+      "height": 160,
+      "props": {
+        "fill": "#EAE5F4",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product glyph 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "▤",
+      "x": 945,
+      "y": 660,
+      "width": 70,
+      "height": 50,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 34,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product title 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Study bundle",
+      "x": 865,
+      "y": 778,
+      "width": 230,
+      "height": 19,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product meta 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Campus Notes · Books",
+      "x": 865,
+      "y": 805,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product price 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "₦3,500",
+      "x": 865,
+      "y": 839,
+      "width": 230,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product seller 2 bg",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 865,
+      "y": 878,
+      "width": 82,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product seller 2",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "LCU SHOP",
+      "x": 872,
+      "y": 885,
+      "width": 68,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product card 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1130,
+      "y": 592,
+      "width": 260,
+      "height": 328,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product visual 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1139,
+      "y": 601,
+      "width": 242,
+      "height": 160,
+      "props": {
+        "fill": "#DDECCF",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product glyph 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "✦",
+      "x": 1225,
+      "y": 660,
+      "width": 70,
+      "height": 50,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 34,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product title 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Desk lamp",
+      "x": 1145,
+      "y": 778,
+      "width": 230,
+      "height": 19,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product meta 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "Hostel Finds · Home",
+      "x": 1145,
+      "y": 805,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product price 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "₦12,000",
+      "x": 1145,
+      "y": 839,
+      "width": 230,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "product seller 3 bg",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "x": 1145,
+      "y": 878,
+      "width": 82,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "product seller 3",
+      "parent": {
+        "$ref": "buyer_desktop"
+      },
+      "text": "LCU SHOP",
+      "x": 1152,
+      "y": 885,
+      "width": 68,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "as": "seller_desktop",
+    "params": {
+      "name": "SELLER 05 · Desktop studio",
+      "x": 1500,
+      "y": 4880,
+      "width": 1440,
+      "height": 1000,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 20,
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller sidebar",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 0,
+      "y": 0,
+      "width": 245,
+      "height": 1000,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 0
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "tradR icon",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 26,
+      "y": 26,
+      "width": 31,
+      "height": 31,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 9
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "tradR t",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "t",
+      "x": 34,
+      "y": 27,
+      "width": 15,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 23,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "tradR word",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "tradR.",
+      "x": 68,
+      "y": 30,
+      "width": 100,
+      "height": 24,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "studio label",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "SELLER STUDIO",
+      "x": 27,
+      "y": 82,
+      "width": 190,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#B8C8D0",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "active sidebar",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 14,
+      "y": 137,
+      "width": 216,
+      "height": 43,
+      "props": {
+        "fill": "#25445A",
+        "cornerRadius": 10
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "active marker",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 14,
+      "y": 145,
+      "width": 3,
+      "height": 28,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav icon 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "◫",
+      "x": 29,
+      "y": 145,
+      "width": 24,
+      "height": 22,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#C8F169",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav label 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Overview",
+      "x": 65,
+      "y": 148,
+      "width": 150,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav icon 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "▤",
+      "x": 29,
+      "y": 203,
+      "width": 24,
+      "height": 22,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav label 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Orders",
+      "x": 65,
+      "y": 206,
+      "width": 150,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav icon 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "▦",
+      "x": 29,
+      "y": 261,
+      "width": 24,
+      "height": 22,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav label 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Listings",
+      "x": 65,
+      "y": 264,
+      "width": 150,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav icon 3",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "₦",
+      "x": 29,
+      "y": 319,
+      "width": 24,
+      "height": 22,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav label 3",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Earnings",
+      "x": 65,
+      "y": 322,
+      "width": 150,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav icon 4",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "⌁",
+      "x": 29,
+      "y": 377,
+      "width": 24,
+      "height": 22,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav label 4",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Payment details",
+      "x": 65,
+      "y": 380,
+      "width": 150,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav icon 5",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "⚙",
+      "x": 29,
+      "y": 435,
+      "width": 24,
+      "height": 22,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller nav label 5",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Shop settings",
+      "x": 65,
+      "y": 438,
+      "width": 150,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#C5D0D5",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller sidebar shop",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 16,
+      "y": 890,
+      "width": 212,
+      "height": 82,
+      "props": {
+        "fill": "#19374F",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller shop name",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Mira Finds",
+      "x": 30,
+      "y": 907,
+      "width": 170,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller shop status",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Your shop is live",
+      "x": 30,
+      "y": 933,
+      "width": 170,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#B8C8D0",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller eyebrow",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "MY SHOP  /  OVERVIEW",
+      "x": 282,
+      "y": 38,
+      "width": 420,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller title",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Good morning, Mira.",
+      "x": 282,
+      "y": 70,
+      "width": 650,
+      "height": 40,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 30,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller subtitle",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Here’s what’s happening in your shop today.",
+      "x": 282,
+      "y": 119,
+      "width": 650,
+      "height": 19,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "add listing desktop bg",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1240,
+      "y": 34,
+      "width": 154,
+      "height": 46,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "add listing desktop",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "＋  Add listing",
+      "x": 1248,
+      "y": 48,
+      "width": 138,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 0 card",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 282,
+      "y": 170,
+      "width": 248,
+      "height": 84,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 0 bar",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 282,
+      "y": 170,
+      "width": 4,
+      "height": 84,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 0 value",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "₦126,400",
+      "x": 297,
+      "y": 183,
+      "width": 220,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 0 label",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Available to withdraw",
+      "x": 297,
+      "y": 219,
+      "width": 220,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 1 card",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 554,
+      "y": 170,
+      "width": 248,
+      "height": 84,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 1 bar",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 554,
+      "y": 170,
+      "width": 4,
+      "height": 84,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 1 value",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "₦42,500",
+      "x": 569,
+      "y": 183,
+      "width": 220,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 1 label",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Sales this month",
+      "x": 569,
+      "y": 219,
+      "width": 220,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 2 card",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 826,
+      "y": 170,
+      "width": 248,
+      "height": 84,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 2 bar",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 826,
+      "y": 170,
+      "width": 4,
+      "height": 84,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 2 value",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "04",
+      "x": 841,
+      "y": 183,
+      "width": 220,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 2 label",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Orders to review",
+      "x": 841,
+      "y": 219,
+      "width": 220,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 3 card",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1098,
+      "y": 170,
+      "width": 248,
+      "height": 84,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller stat 3 bar",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1098,
+      "y": 170,
+      "width": 4,
+      "height": 84,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 3 value",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "12",
+      "x": 1113,
+      "y": 183,
+      "width": 220,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller stat 3 label",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Active listings",
+      "x": 1113,
+      "y": 219,
+      "width": 220,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller order panel",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 282,
+      "y": 282,
+      "width": 720,
+      "height": 420,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller orders heading",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Orders to review",
+      "x": 304,
+      "y": 303,
+      "width": 320,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller view orders",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "View all  →",
+      "x": 900,
+      "y": 306,
+      "width": 78,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order number 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "TR-2048",
+      "x": 304,
+      "y": 353,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order product 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Wireless earbuds",
+      "x": 430,
+      "y": 353,
+      "width": 230,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order buyer 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Ada · 1 item",
+      "x": 430,
+      "y": 378,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order price 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "₦18,000",
+      "x": 720,
+      "y": 358,
+      "width": 110,
+      "height": 18,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller order state 0 bg",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 870,
+      "y": 351,
+      "width": 90,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order state 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "NEW",
+      "x": 877,
+      "y": 358,
+      "width": 76,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order number 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "TR-2047",
+      "x": 304,
+      "y": 449,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order product 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Vintage denim jacket",
+      "x": 430,
+      "y": 449,
+      "width": 230,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order buyer 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Femi · 1 item",
+      "x": 430,
+      "y": 474,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order price 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "₦12,000",
+      "x": 720,
+      "y": 454,
+      "width": 110,
+      "height": 18,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller order state 1 bg",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 870,
+      "y": 447,
+      "width": 90,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order state 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "NEW",
+      "x": 877,
+      "y": 454,
+      "width": 76,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order number 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "TR-2046",
+      "x": 304,
+      "y": 545,
+      "width": 100,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order product 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Study bundle",
+      "x": 430,
+      "y": 545,
+      "width": 230,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order buyer 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Moyo · 2 items",
+      "x": 430,
+      "y": 570,
+      "width": 230,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order price 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "₦7,000",
+      "x": 720,
+      "y": 550,
+      "width": 110,
+      "height": 18,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller order state 2 bg",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 870,
+      "y": 543,
+      "width": 90,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller order state 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "NEW",
+      "x": 877,
+      "y": 550,
+      "width": 76,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller quick panel",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1020,
+      "y": 282,
+      "width": 374,
+      "height": 420,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick panel title",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Quick actions",
+      "x": 1042,
+      "y": 303,
+      "width": 300,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "quick row 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1042,
+      "y": 354,
+      "width": 330,
+      "height": 84,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick title 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Create a listing",
+      "x": 1058,
+      "y": 367,
+      "width": 290,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick detail 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Add something new to campus",
+      "x": 1058,
+      "y": 394,
+      "width": 290,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "quick row 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1042,
+      "y": 455,
+      "width": 330,
+      "height": 84,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick title 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Manage your stock",
+      "x": 1058,
+      "y": 468,
+      "width": 290,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick detail 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Update quantities and photos",
+      "x": 1058,
+      "y": 495,
+      "width": 290,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "quick row 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1042,
+      "y": 556,
+      "width": 330,
+      "height": 84,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick title 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Withdraw earnings",
+      "x": 1058,
+      "y": 569,
+      "width": 290,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "quick detail 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Request a manual payout",
+      "x": 1058,
+      "y": 596,
+      "width": 290,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller insight panel",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 282,
+      "y": 722,
+      "width": 1112,
+      "height": 220,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 15,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller insight title",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "Shop performance",
+      "x": 304,
+      "y": 743,
+      "width": 300,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "seller insight subtitle",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "text": "A quick read on listing views and order conversion.",
+      "x": 304,
+      "y": 773,
+      "width": 500,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 0",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 330,
+      "y": 863,
+      "width": 32,
+      "height": 44,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 1",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 405,
+      "y": 839,
+      "width": 32,
+      "height": 68,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 2",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 480,
+      "y": 850,
+      "width": 32,
+      "height": 57,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 3",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 555,
+      "y": 816,
+      "width": 32,
+      "height": 91,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 4",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 630,
+      "y": 832,
+      "width": 32,
+      "height": 75,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 5",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 705,
+      "y": 796,
+      "width": 32,
+      "height": 111,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 6",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 780,
+      "y": 811,
+      "width": 32,
+      "height": 96,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 7",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 855,
+      "y": 775,
+      "width": 32,
+      "height": 132,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 8",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 930,
+      "y": 789,
+      "width": 32,
+      "height": 118,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "seller chart 9",
+      "parent": {
+        "$ref": "seller_desktop"
+      },
+      "x": 1005,
+      "y": 762,
+      "width": 32,
+      "height": 145,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 5
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "as": "admin_transfer",
+    "params": {
+      "name": "ADMIN 06 · Record bank transfer confirmation",
+      "x": 0,
+      "y": 5960,
+      "width": 1440,
+      "height": 1000,
+      "props": {
+        "fill": "#E8ECE8",
+        "cornerRadius": 20,
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "admin app backdrop",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 1000,
+      "props": {
+        "fill": "#E8ECE8",
+        "cornerRadius": 0
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "dim overlay",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 1000,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 0
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "transfer modal",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 430,
+      "y": 105,
+      "width": 580,
+      "height": 790,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 20,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "transfer eyebrow",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "FINANCE  /  MANUAL PAYOUT",
+      "x": 466,
+      "y": 139,
+      "width": 350,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "transfer title",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Confirm bank transfer",
+      "x": 466,
+      "y": 170,
+      "width": 470,
+      "height": 34,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 25,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "transfer subtitle",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Review the destination before recording payment.",
+      "x": 466,
+      "y": 214,
+      "width": 470,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "recipient card",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 466,
+      "y": 258,
+      "width": 508,
+      "height": 134,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "recipient name",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Tomi Ade",
+      "x": 484,
+      "y": 275,
+      "width": 270,
+      "height": 20,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 14,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "recipient type bg",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 822,
+      "y": 273,
+      "width": 132,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "recipient type",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "ERRAND AGENT",
+      "x": 829,
+      "y": 280,
+      "width": 118,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "recipient bank",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "GTBank  ·  0123456789",
+      "x": 484,
+      "y": 309,
+      "width": 340,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "recipient account",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Account name: Tomi Ade",
+      "x": 484,
+      "y": 337,
+      "width": 340,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "recipient amount label",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "TRANSFER AMOUNT",
+      "x": 484,
+      "y": 365,
+      "width": 160,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 8,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "recipient amount",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "₦24,000",
+      "x": 805,
+      "y": 358,
+      "width": 150,
+      "height": 24,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 17,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "reference label",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "BANK TRANSFER REFERENCE",
+      "x": 466,
+      "y": 425,
+      "width": 430,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "reference input",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 466,
+      "y": 449,
+      "width": 508,
+      "height": 48,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 10,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "reference placeholder",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Enter the bank transaction reference",
+      "x": 482,
+      "y": 465,
+      "width": 470,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "audit note",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 466,
+      "y": 519,
+      "width": 508,
+      "height": 66,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 11
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "audit note title",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "This action is recorded permanently.",
+      "x": 482,
+      "y": 531,
+      "width": 470,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "audit note detail",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "The agent’s reserved earnings will be marked paid and the reference saved.",
+      "x": 482,
+      "y": 554,
+      "width": 470,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "confirm paid bg",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 466,
+      "y": 621,
+      "width": 508,
+      "height": 46,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "confirm paid",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Confirm transfer & mark paid",
+      "x": 474,
+      "y": 635,
+      "width": 492,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "cancel transfer",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "x": 466,
+      "y": 680,
+      "width": 508,
+      "height": 44,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 11,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "cancel label",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Cancel",
+      "x": 466,
+      "y": 693,
+      "width": 508,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "transfer warning",
+      "parent": {
+        "$ref": "admin_transfer"
+      },
+      "text": "Only continue after the bank transfer has actually succeeded.",
+      "x": 466,
+      "y": 752,
+      "width": 508,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "frame.create",
+    "as": "design_system",
+    "params": {
+      "name": "SYSTEM 01 · tradR visual language & components",
+      "x": 1500,
+      "y": 5960,
+      "width": 1440,
+      "height": 1000,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 20,
+        "clip": true
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "tradR icon",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 48,
+      "y": 38,
+      "width": 31,
+      "height": 31,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 9
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "tradR t",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "t",
+      "x": 56,
+      "y": 39,
+      "width": 15,
+      "height": 27,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 23,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "tradR word",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "tradR.",
+      "x": 90,
+      "y": 42,
+      "width": 100,
+      "height": 24,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 21,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "system label bg",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 48,
+      "y": 92,
+      "width": 160,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "system label",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "DESIGN SYSTEM  /  V1",
+      "x": 55,
+      "y": 99,
+      "width": 146,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "system title",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "A campus marketplace,\nwith its own visual rhythm.",
+      "x": 48,
+      "y": 145,
+      "width": 650,
+      "height": 82,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 34,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "system intro",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Warm, confident, functional. A shared language across buyer, seller, Errand and admin.",
+      "x": 48,
+      "y": 244,
+      "width": 650,
+      "height": 40,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 13,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "colors title",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "01  /  Core colours",
+      "x": 48,
+      "y": 330,
+      "width": 360,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "swatch 0",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 48,
+      "y": 370,
+      "width": 156,
+      "height": 80,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch name 0",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Campus navy",
+      "x": 48,
+      "y": 462,
+      "width": 156,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch hex 0",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "#102A43",
+      "x": 48,
+      "y": 484,
+      "width": 156,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "swatch 1",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 224,
+      "y": 370,
+      "width": 156,
+      "height": 80,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch name 1",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "TradR lime",
+      "x": 224,
+      "y": 462,
+      "width": 156,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch hex 1",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "#C8F169",
+      "x": 224,
+      "y": 484,
+      "width": 156,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "swatch 2",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 400,
+      "y": 370,
+      "width": 156,
+      "height": 80,
+      "props": {
+        "fill": "#F7F8F4",
+        "cornerRadius": 12,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch name 2",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Warm paper",
+      "x": 400,
+      "y": 462,
+      "width": 156,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch hex 2",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "#F7F8F4",
+      "x": 400,
+      "y": 484,
+      "width": 156,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "swatch 3",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 576,
+      "y": 370,
+      "width": 156,
+      "height": 80,
+      "props": {
+        "fill": "#697A85",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch name 3",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Muted slate",
+      "x": 576,
+      "y": 462,
+      "width": 156,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch hex 3",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "#697A85",
+      "x": 576,
+      "y": 484,
+      "width": 156,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "swatch 4",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 752,
+      "y": 370,
+      "width": 156,
+      "height": 80,
+      "props": {
+        "fill": "#DCE4DB",
+        "cornerRadius": 12,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch name 4",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Soft border",
+      "x": 752,
+      "y": 462,
+      "width": 156,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "swatch hex 4",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "#DCE4DB",
+      "x": 752,
+      "y": 484,
+      "width": 156,
+      "height": 15,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "type title",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "02  /  Type system",
+      "x": 48,
+      "y": 535,
+      "width": 350,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "type display",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Manrope  /  Display",
+      "x": 48,
+      "y": 580,
+      "width": 440,
+      "height": 36,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 27,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "type body",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "DM Sans  /  Interface",
+      "x": 48,
+      "y": 627,
+      "width": 420,
+      "height": 25,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 18,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "type caption",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Small labels · 9–10 px · medium weight · tracked",
+      "x": 48,
+      "y": 665,
+      "width": 480,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "components title",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "03  /  Core components",
+      "x": 740,
+      "y": 92,
+      "width": 420,
+      "height": 22,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 16,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "primary button bg",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 139,
+      "width": 190,
+      "height": 46,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "primary button",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Primary action",
+      "x": 748,
+      "y": 153,
+      "width": 174,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "secondary button bg",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 946,
+      "y": 139,
+      "width": 190,
+      "height": 46,
+      "props": {
+        "fill": "#102A43",
+        "cornerRadius": 12
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "secondary button",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Secondary action",
+      "x": 954,
+      "y": 153,
+      "width": 174,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#FFFFFF",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "status active bg",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 210,
+      "width": 82,
+      "height": 28,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "status active",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "ACTIVE",
+      "x": 747,
+      "y": 217,
+      "width": 68,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "status pending bg",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 834,
+      "y": 210,
+      "width": 92,
+      "height": 28,
+      "props": {
+        "fill": "#FFF0D1",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "status pending",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "PENDING",
+      "x": 841,
+      "y": 217,
+      "width": 78,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#795B18",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "status done bg",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 938,
+      "y": 210,
+      "width": 116,
+      "height": 28,
+      "props": {
+        "fill": "#EDF2E7",
+        "cornerRadius": 14
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "status done",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "COMPLETED",
+      "x": 945,
+      "y": 217,
+      "width": 102,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "component card",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 270,
+      "width": 590,
+      "height": 122,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "component card title",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Card surface",
+      "x": 760,
+      "y": 288,
+      "width": 260,
+      "height": 19,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "component card detail",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "White surface · 1 px soft border · 12–16 px radius",
+      "x": 760,
+      "y": 316,
+      "width": 520,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "component card action",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "View details  →",
+      "x": 760,
+      "y": 354,
+      "width": 190,
+      "height": 16,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "input component",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 425,
+      "width": 590,
+      "height": 48,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 10,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "input placeholder",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Search or enter details",
+      "x": 756,
+      "y": 441,
+      "width": 550,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "stat component",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 505,
+      "width": 280,
+      "height": 100,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 14,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "stat accent",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 505,
+      "width": 4,
+      "height": 100,
+      "props": {
+        "fill": "#C8F169",
+        "cornerRadius": 2
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "stat sample value",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "₦126,400",
+      "x": 758,
+      "y": 523,
+      "width": 230,
+      "height": 30,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 23,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "stat sample label",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Available balance",
+      "x": 758,
+      "y": 562,
+      "width": 230,
+      "height": 17,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "nav component",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "x": 740,
+      "y": 636,
+      "width": 590,
+      "height": 62,
+      "props": {
+        "fill": "#FFFFFF",
+        "cornerRadius": 12,
+        "stroke": "#DCE4DB",
+        "strokeWeight": 1
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav icon 0",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "⌕",
+      "x": 792,
+      "y": 643,
+      "width": 36,
+      "height": 20,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav label 0",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Explore",
+      "x": 762,
+      "y": 670,
+      "width": 95,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav icon 1",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "▢",
+      "x": 934,
+      "y": 643,
+      "width": 36,
+      "height": 20,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav label 1",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Cart",
+      "x": 904,
+      "y": 670,
+      "width": 95,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav icon 2",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "▤",
+      "x": 1076,
+      "y": 643,
+      "width": 36,
+      "height": 20,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav label 2",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Orders",
+      "x": 1046,
+      "y": 670,
+      "width": 95,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav icon 3",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "◉",
+      "x": 1218,
+      "y": 643,
+      "width": 36,
+      "height": 20,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "nav label 3",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Account",
+      "x": 1188,
+      "y": 670,
+      "width": 95,
+      "height": 14,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 9,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "spacing note",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "04  /  Layout rules",
+      "x": 48,
+      "y": 735,
+      "width": 300,
+      "height": 20,
+      "props": {
+        "fontFamily": "Manrope",
+        "fontSize": 15,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "spacing detail",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "8 px rhythm · 20 px mobile gutters · 12–16 px cards · 44–48 px primary actions · safe-area-aware bottom navigation.",
+      "x": 48,
+      "y": 772,
+      "width": 620,
+      "height": 40,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 11,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "brand rule",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Brand rule",
+      "x": 740,
+      "y": 750,
+      "width": 200,
+      "height": 18,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 12,
+        "fontStyle": "Bold",
+        "fill": "#102A43",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "brand rule detail",
+      "parent": {
+        "$ref": "design_system"
+      },
+      "text": "Navy anchors the experience. Lime is reserved for active states and primary actions, never used as decoration everywhere.",
+      "x": 740,
+      "y": 780,
+      "width": 590,
+      "height": 42,
+      "props": {
+        "fontFamily": "DM Sans",
+        "fontSize": 10,
+        "fontStyle": "Regular",
+        "fill": "#697A85",
+        "textAutoResize": "height",
+        "lineHeight": "120%",
+        "textAlign": "left"
+      }
+    }
+  }
+]
