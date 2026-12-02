@@ -2446,3 +2446,13 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
     color: #e4edf1 !important;
   }
 }
+
+/* Private buyer/seller contacts are shown only on an agent's active assigned delivery. */
+.delivery-agent-contact-list{display:grid;gap:8px;padding:10px;border:1px solid #e4eadf;border-radius:8px;background:#f8faf5}
+.delivery-agent-contact-list .seller-order-buyer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0}
+.delivery-agent-contact-list .seller-order-buyer>span{display:grid;gap:4px;min-width:0}
+.delivery-agent-contact-list .seller-order-buyer>span>small{font-size:7px;letter-spacing:.09em;font-weight:900;color:#839087}
+.delivery-agent-call-button{flex:0 0 auto;padding:8px 11px;border-radius:5px;background:var(--navy);color:#fff!important;font-size:9px;font-weight:900;text-decoration:none}
+.theme-dark .delivery-agent-contact-list{background:#1d3027;border-color:#354650}
+.theme-dark .delivery-agent-contact-list .seller-order-buyer>span>small{color:#b0c0b8}
+.theme-dark .delivery-agent-call-button{background:#d9e7b5;color:#1a2b24!important}

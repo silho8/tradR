@@ -25,6 +25,7 @@ type DeliveryTask = {
   buyer_name: string | null
   buyer_phone: string | null
   seller_name: string
+  seller_phone: string | null
   assigned_at: string
   dispatch_at: string | null
   created_at: string
@@ -334,7 +335,11 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
           {assignedTasks.length ? <div className="delivery-agent-task-list">{assignedTasks.map(task => <article className="seller-order-card" key={task.delivery_id}>
             <div className="seller-order-top"><div><span className="seller-order-number">{task.order_number}</span><small>{task.seller_name} · {new Date(task.created_at).toLocaleDateString('en-NG')}</small></div><span className="seller-order-status">{task.delivery_status.replaceAll('_', ' ')}</span></div>
             <div className="seller-order-delivery"><b>Drop-off address</b><span>{task.destination?.address || 'Address not supplied'}</span>{task.destination?.instructions && <small>Instructions: {task.destination.instructions}</small>}</div>
-            <div className="seller-order-buyer"><b>{task.buyer_name || 'Buyer'}</b>{task.buyer_phone && <a href={`tel:${task.buyer_phone}`}>{task.buyer_phone}</a>}</div>
+            {['assigned', 'picked_up'].includes(task.delivery_status) && <div className="delivery-agent-contact-list">
+              <div className="seller-order-buyer"><span><small>BUYER</small><b>{task.buyer_name || 'Buyer'}</b>{task.buyer_phone && <a href={`tel:${task.buyer_phone}`}>{task.buyer_phone}</a>}</span>{task.buyer_phone && <a className="delivery-agent-call-button" href={`tel:${task.buyer_phone}`} aria-label={`Call buyer ${task.buyer_name || ''}`}>Call buyer</a>}</div>
+              <div className="seller-order-buyer"><span><small>SELLER</small><b>{task.seller_name || 'Seller'}</b>{task.seller_phone && <a href={`tel:${task.seller_phone}`}>{task.seller_phone}</a>}</span>{task.seller_phone && <a className="delivery-agent-call-button" href={`tel:${task.seller_phone}`} aria-label={`Call seller ${task.seller_name || ''}`}>Call seller</a>}</div>
+              {!task.buyer_phone && !task.seller_phone && <small>Contact numbers have not been provided for this order.</small>}
+            </div>}
             <button type="button" className="seller-order-chat-button" onClick={() => { setAgentChatOrderId(task.order_id); setAgentChatOpen(true) }}>Message buyer <span>↗</span></button>
             {task.delivery_status === 'assigned' && <button type="button" className="seller-order-action" disabled={!!busy} onClick={() => void markPickedUp(task)}>{busy === task.delivery_id ? 'Updating…' : 'Confirm pickup'} <span>↗</span></button>}
             {task.delivery_status === 'picked_up' && <div className="delivery-agent-manual-check"><b>Before handover, check in person</b><span>Ask the buyer’s name and compare it with <strong>{task.buyer_name || 'the order details'}</strong>. Ask the buyer to confirm order number <strong>{task.order_number}</strong>.</span><button type="button" className="seller-order-action" disabled={!!busy} onClick={() => void confirmHandover(task)}>{busy === task.delivery_id ? 'Recording…' : 'Confirm handover'} <span>↗</span></button></div>}
