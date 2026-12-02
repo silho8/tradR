@@ -1130,7 +1130,7 @@ export default function App() {
     </header>
     {db && <CartCheckout db={db} user={user ? { id: user.id, email: user.email } : null} onRequireSignIn={() => { setAuthMode('signin'); setAuthOpen(true) }} onToast={setToast} onOrderPaid={orderId => { setChatOrderId(orderId); setOrderInboxOpen(true) }} />}
     {db && <BuyerOrders db={db} user={user ? { id: user.id } : null} open={buyerOrdersOpen} onOpenChange={setBuyerOrdersOpen} onToast={setToast} onOpenChat={orderId => { setChatOrderId(orderId); setOrderInboxOpen(true); setBuyerOrdersOpen(false) }} sellerAction={user?.accountType === 'seller' ? () => { setBuyerOrdersOpen(false); void openDashboard() } : undefined} />}
-    {db && <OrderInbox db={db} user={user ? { id: user.id } : null} open={orderInboxOpen} openOrderId={chatOrderId} onOpenChange={setOrderInboxOpen} onOpenOrderHandled={() => setChatOrderId(null)} onOpenAccount={() => { setOrderInboxOpen(false); setChatOrderId(null); setSettingsOpen(true) }} onToast={setToast} />}
+    {db && <OrderInbox db={db} user={user ? { id: user.id } : null} open={orderInboxOpen} openOrderId={chatOrderId} onOpenChange={setOrderInboxOpen} onOpenOrderHandled={() => setChatOrderId(null)} onOpenAccount={() => { setMobileTab('account'); setSettingsOpen(true) }} onToast={setToast} />}
     {db && <DeliveryAgentPortal db={db} user={user ? { id: user.id } : null} open={deliveryAgentOpen} standalone={isErrandRoute} vapidPublicKey={vapidPublicKey} onRequestSignIn={() => { setAuthMode('signin'); setAuthOpen(true) }} onOpenChange={open => { setDeliveryAgentOpen(open); if (!open && isErrandRoute) window.location.href = 'https://tradrr.store/' }} onToast={setToast} />}
 
     <main className="figcraft-marketplace-layout">

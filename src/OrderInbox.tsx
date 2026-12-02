@@ -217,11 +217,8 @@ export default function OrderInbox({db,user,open,openOrderId,onOpenChange,onOpen
     return ()=>{void db.removeChannel(channel)}
   },[db,open,user?.id,loadInbox])
   const openAccountFromInbox = () => {
-    // Close both inbox and selected chat state before opening the account
-    // surface. This prevents a stale full-screen order layer sitting above it.
-    setSelectedOrderId(null)
-    onOpenOrderHandled()
-    onOpenChange(false)
+    // Keep the inbox/chat mounted underneath Account. The account backdrop
+    // has a higher layer, so closing it returns to this exact conversation.
     onOpenAccount?.()
   }
   if(!open||!user)return null
