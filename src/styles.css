@@ -2384,3 +2384,32 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 /* Secondary routes must not repeat the marketplace brand lockup. */
 .public-shop-topbar .brand,
 .admin-brand { display: none !important; }
+
+/* The mobile primary navbar is the topmost interactive layer, including over Account. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    position: fixed !important;
+    z-index: 2147483000 !important;
+    isolation: isolate;
+    pointer-events: auto !important;
+  }
+
+  /* Keep overlay content scrollable without allowing its final controls to sit behind the navbar. */
+  .settings-backdrop,
+  .order-inbox-backdrop,
+  .buyer-orders-backdrop,
+  .cart-backdrop,
+  .modal-backdrop {
+    --mobile-nav-clearance: calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .settings-backdrop > .settings-modal,
+  .order-inbox-backdrop > .order-inbox-modal,
+  .buyer-orders-backdrop > .buyer-orders-modal,
+  .cart-backdrop > .cart-modal,
+  .modal-backdrop > .form-modal,
+  .modal-backdrop > .detail-modal {
+    padding-bottom: var(--mobile-nav-clearance) !important;
+    scroll-padding-bottom: var(--mobile-nav-clearance);
+  }
+}
