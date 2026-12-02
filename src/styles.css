@@ -2457,3 +2457,37 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 .theme-dark .delivery-agent-contact-list{background:#1d3027;border-color:#354650}
 .theme-dark .delivery-agent-contact-list .seller-order-buyer>span>small{color:#b0c0b8}
 .theme-dark .delivery-agent-call-button{background:#d9e7b5;color:#1a2b24!important}
+
+/* Errand has its own navigation. These selectors are scoped to the standalone app only. */
+.errand-app-header{position:fixed;z-index:3;top:0;left:0;right:0;min-height:70px;display:flex;align-items:center;gap:28px;padding:10px clamp(18px,4vw,56px);background:rgba(255,255,255,.94);border-bottom:1px solid #dce4df;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.errand-app-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;color:#102a43}
+.errand-app-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#102a43;color:#c8f169;font-size:23px;font-weight:900;letter-spacing:-.08em}
+.errand-app-brand>b,.errand-app-brand small{display:block}
+.errand-app-brand>span:last-child{display:grid;gap:2px}
+.errand-app-brand b{font-size:16px;line-height:1}
+.errand-app-brand small{font-size:8px;font-weight:850;letter-spacing:.14em;color:#78943e}
+.errand-app-nav{display:flex;align-items:center;gap:7px;margin:auto}
+.errand-app-nav button{border:0;border-radius:9px;background:transparent;padding:10px 13px;color:#53636b;font-size:11px;font-weight:750}
+.errand-app-nav button:hover,.errand-app-nav button:focus-visible{background:#eff5e5;color:#36521d}
+.errand-marketplace-link{flex-shrink:0;color:#526b30;font-size:10px;font-weight:800}
+.delivery-agent-standalone{padding-top:94px}
+.delivery-agent-page{scroll-margin-top:90px}
+.delivery-agent-page .modal-back-button{top:20px}
+.delivery-agent-page .modal-brand-mark{margin-top:28px}
+#errand-earnings,#errand-deliveries{scroll-margin-top:96px}
+@media(max-width:600px){
+ .errand-app-header{min-height:62px;padding:8px 13px;gap:8px}
+ .errand-app-mark{width:34px;height:34px;font-size:21px}
+ .errand-app-brand{gap:7px}
+ .errand-app-brand b{font-size:14px}
+ .errand-app-brand small{font-size:7px}
+ .errand-app-nav{gap:1px}
+ .errand-app-nav button{padding:9px 7px;font-size:9px}
+ .errand-marketplace-link{font-size:0;white-space:nowrap}
+ .errand-marketplace-link:after{content:'tradR. ↗';font-size:9px}
+ .delivery-agent-standalone{padding:62px 0 0}
+ .delivery-agent-page{padding:calc(58px + env(safe-area-inset-top)) 19px calc(30px + env(safe-area-inset-bottom))}
+ .delivery-agent-page .modal-back-button{top:calc(72px + env(safe-area-inset-top));left:18px}
+ .delivery-agent-page .modal-brand-mark{margin-top:12px}
+}
+@media(prefers-reduced-transparency:reduce){.errand-app-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}}
