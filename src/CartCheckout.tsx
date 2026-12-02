@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 type CartListing = {
@@ -36,6 +36,7 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
   const [buyerNote, setBuyerNote] = useState('')
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [paymentChecking, setPaymentChecking] = useState(false)
+  const checkoutIdempotencyKeys = useRef(new Map<string, string>())
 
   const subtotal = useMemo(() => lines.reduce((sum, line) => sum + Number(line.listing?.price_ngn ?? 0) * line.quantity, 0), [lines])
   const total = subtotal
@@ -229,11 +230,11 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
     setBusy(true)
     try {
       const storageKey = `tradr.checkout-key.${user.id}.${cartId}`
-      let idempotencyKey = window.localStorage.getItem(storageKey) ?? ''
-      if (idempotencyKey.length < 16) {
-        idempotencyKey = crypto.randomUUID()
-        window.localStorage.setItem(storageKey, idempotencyKey)
-      }
+      let idempotencyKey = checkoutIdempotencyKeys.current.get(storageKey) ?? ''
+      try { idempotencyKey = window.localStorage.getItem(storageKey) || idempotencyKey } catch { /* Browser storage is optional; keep the key in memory. */ }
+      if (idempotencyKey.length < 16) idempotencyKey = crypto.randomUUID()
+      checkoutIdempotencyKeys.current.set(storageKey, idempotencyKey)
+      try { window.localStorage.setItem(storageKey, idempotencyKey) } catch { /* Checkout remains available without persistent browser storage. */ }
       const { data, error } = await db.functions.invoke('create-order-checkout', {
         body: {
           cart_id: cartId,
