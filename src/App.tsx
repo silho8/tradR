@@ -1118,9 +1118,10 @@ export default function App() {
   }
 
   return <div className={darkMode ? 'app-shell theme-dark' : 'app-shell'} data-theme={darkMode ? 'dark' : 'light'}>
+    {!authReady && !emailConfirmationLanding && <div className="app-loading-screen" role="status" aria-live="polite"><div className="app-loading-brand"><span>t<span>.</span></span></div><div className="app-loading-spinner"/><b>Getting tradR. ready</b><small>Just a moment while we set things up.</small></div>}
     <InstallGuide appName={isErrandRoute ? 'Errand' : isAdminRoute ? 'Admin' : 'tradR'} />
     <div className="announcement"><span className="announcement-dot" /> YOUR CAMPUS MARKETPLACE. <span>Browse, buy and track orders on tradR.</span><b>↗</b></div>
-    <header className={orderInboxOpen ? "site-header order-inbox-active" : "site-header"}>
+    <header className="site-header">
       <a className="brand" href="#" onClick={() => { setCategory('All finds'); setSearch('') }}><span className="brand-mark">t<span>.</span></span><span className="brand-word">tradR<span>.</span></span></a>
 <button type="button" className="mobile-message-button" onClick={() => { if (user) setOrderInboxOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }} aria-label={user ? `Open messages${unreadChatCount ? ', '+unreadChatCount+' unread' : ''}` : 'Sign in to view messages'} title="Messages"><Icon name="message" size={19}/>{user && unreadChatCount > 0 && <sup className="message-unread-badge">{unreadChatCount > 9 ? '9+' : unreadChatCount}</sup>}</button>
 <button type="button" className="mobile-profile-button" onClick={() => { if (user) setActivityOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }} aria-label={user ? 'Open notifications' : 'Log in'}><span>{user ? (user.email?.[0] ?? 'U').toUpperCase() : <Icon name="user" size={19}/>}</span><small>{user ? 'Updates' : 'Sign in'}</small>{user && notifications.some(item => !item.read_at) && <sup className="notification-badge">{notifications.filter(item => !item.read_at).length > 9 ? '9+' : notifications.filter(item => !item.read_at).length}</sup>}</button>
@@ -1131,7 +1132,7 @@ export default function App() {
     </header>
     {db && <CartCheckout db={db} user={user ? { id: user.id, email: user.email } : null} onRequireSignIn={() => { setAuthMode('signin'); setAuthOpen(true) }} onToast={setToast} onOrderPaid={orderId => { setChatOrderId(orderId); setOrderInboxOpen(true) }} />}
     {db && <BuyerOrders db={db} user={user ? { id: user.id } : null} open={buyerOrdersOpen} onOpenChange={setBuyerOrdersOpen} onToast={setToast} onOpenChat={orderId => { setChatOrderId(orderId); setOrderInboxOpen(true); setBuyerOrdersOpen(false) }} sellerAction={user?.accountType === 'seller' ? () => { setBuyerOrdersOpen(false); void openDashboard() } : undefined} />}
-    {db && <OrderInbox db={db} user={user ? { id: user.id } : null} open={orderInboxOpen} openOrderId={chatOrderId} onOpenChange={setOrderInboxOpen} onOpenOrderHandled={() => setChatOrderId(null)} onToast={setToast} />}
+    {db && <OrderInbox db={db} user={user ? { id: user.id } : null} open={orderInboxOpen} openOrderId={chatOrderId} onOpenChange={setOrderInboxOpen} onOpenOrderHandled={() => setChatOrderId(null)} onOpenAccount={() => { setOrderInboxOpen(false); setChatOrderId(null); setSettingsOpen(true) }} onToast={setToast} />}
     {db && <DeliveryAgentPortal db={db} user={user ? { id: user.id } : null} open={deliveryAgentOpen} standalone={isErrandRoute} vapidPublicKey={vapidPublicKey} onRequestSignIn={() => { setAuthMode('signin'); setAuthOpen(true) }} onOpenChange={open => { setDeliveryAgentOpen(open); if (!open && isErrandRoute) window.location.href = 'https://tradrr.store/' }} onToast={setToast} />}
 
     <main className="figcraft-marketplace-layout">

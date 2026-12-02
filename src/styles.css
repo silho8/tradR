@@ -2254,22 +2254,32 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 .admin-support-message-reply{align-self:flex-end;background:#edf5e5!important;border-color:#d9e8c8!important}
 
 
-/* Keep Account reachable while an order conversation is open. */
-.site-header.order-inbox-active {
-  z-index: 140;
-  pointer-events: none;
+
+/* Account controls live inside the order overlay because its backdrop covers the page navbar. */
+.order-chat-header-actions{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;margin-left:auto;flex:0 0 auto}
+.order-chat-account,.order-inbox-account{border:1px solid var(--line,#dce4db);border-radius:999px;background:var(--surface,#fff);color:var(--ink,#172b3a);padding:8px 11px;font-size:10px;font-weight:800;white-space:nowrap}
+.order-inbox-top-actions{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:8px}
+.order-inbox-top-actions .modal-close{position:relative;top:auto;right:auto}
+.order-inbox-top-actions+.modal-brand-mark{margin-top:8px}
+.order-chat-header-actions .order-chat-support{padding:8px 10px;font-size:9px}
+@media(max-width:600px){
+ .order-chat-header{gap:8px;padding:calc(12px + env(safe-area-inset-top)) 10px 12px}
+ .order-chat-header-actions{gap:5px}
+ .order-chat-account,.order-inbox-account{padding:8px 9px;font-size:9px}
+ .order-chat-header .eyebrow{font-size:7px}
+ .order-chat-header b{font-size:13px}
+ .order-chat-header small{font-size:8px}
+ .order-chat-header-actions .order-chat-support{padding:8px;font-size:8px}
 }
-.site-header.order-inbox-active .settings-nav-link {
-  position: relative;
-  z-index: 141;
-  pointer-events: auto;
-}
-.mobile-bottom-nav.order-inbox-active {
-  z-index: 140;
-  pointer-events: none;
-}
-.mobile-bottom-nav.order-inbox-active button:last-child {
-  position: relative;
-  z-index: 141;
-  pointer-events: auto;
-}
+.app-loading-screen{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--paper,#f7f8f4);color:var(--navy,#102a43);text-align:center;padding:24px;animation:app-loading-in .18s ease-out}
+.app-loading-brand{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:var(--navy,#102a43);color:var(--lime,#c8f169);font-size:39px;font-weight:900;letter-spacing:-.12em;padding-right:5px}
+.app-loading-brand span span{color:var(--lime,#c8f169)}
+.app-loading-spinner{width:23px;height:23px;border:2px solid #dce4db;border-top-color:var(--navy,#102a43);border-radius:50%;animation:app-loading-spin .75s linear infinite;margin-top:8px}
+.app-loading-screen>b{font-size:14px;font-weight:850;letter-spacing:-.02em}
+.app-loading-screen>small{font-size:11px;color:var(--muted,#697a85)}
+@keyframes app-loading-spin{to{transform:rotate(360deg)}}
+@keyframes app-loading-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.app-loading-spinner{animation-duration:1.8s}}
+
+/* Keep the primary navbar above the order overlay so Account remains clickable. */
+.order-inbox-backdrop{z-index:4}
