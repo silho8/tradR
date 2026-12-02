@@ -2252,3 +2252,24 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 .admin-support-reply button{min-height:42px;padding:0 14px;border:0;border-radius:10px;background:#C8F169;color:#102A43;font-size:10px;font-weight:850}
 .admin-support-reply button:disabled{opacity:.5}
 .admin-support-message-reply{align-self:flex-end;background:#edf5e5!important;border-color:#d9e8c8!important}
+
+
+/* Keep Account reachable while an order conversation is open. */
+.site-header.order-inbox-active {
+  z-index: 140;
+  pointer-events: none;
+}
+.site-header.order-inbox-active .settings-nav-link {
+  position: relative;
+  z-index: 141;
+  pointer-events: auto;
+}
+.mobile-bottom-nav.order-inbox-active {
+  z-index: 140;
+  pointer-events: none;
+}
+.mobile-bottom-nav.order-inbox-active button:last-child {
+  position: relative;
+  z-index: 141;
+  pointer-events: auto;
+}
