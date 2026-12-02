@@ -2413,3 +2413,10 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
     scroll-padding-bottom: var(--mobile-nav-clearance);
   }
 }
+
+/* The bottom navigation is intentionally absent only inside an opened order conversation. */
+@media (max-width: 760px) {
+  .app-shell:has(.order-inbox-backdrop .order-chat-view) .mobile-bottom-nav {
+    display: none !important;
+  }
+}
