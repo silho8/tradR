@@ -131,12 +131,13 @@ export default function AdminPanel({ db, onClose, standalone = false }: AdminPan
         const reason = notificationData?.applicant_email_error || notificationData?.error || notificationError?.message || 'The email provider did not confirm delivery.'
         setFailure(`Decision saved and in-app notification created, but the applicant email could not be sent. ${reason}`)
         setNotice(status === 'approved' ? 'Delivery agent approved.' : 'Application decision saved.')
-      } else if (!notificationData?.applicant_whatsapp_sent) {
+      } else if (!notificationData?.applicant_whatsapp_sent && !notificationData?.applicant_whatsapp_queued) {
         const reason = notificationData?.whatsapp_reason ? ` (${notificationData.whatsapp_reason})` : ''
-        setFailure(`Applicant email sent successfully, but the WhatsApp update could not be sent${reason}.`)
+        setFailure(`Applicant email sent successfully, but the WhatsApp update could not be queued${reason}.`)
         setNotice(status === 'approved' ? 'Delivery agent approved.' : 'Application decision saved.')
       } else {
-        setNotice(status === 'approved' ? 'Delivery agent approved. In-app, email and WhatsApp notifications sent.' : 'Application decision saved. In-app, email and WhatsApp notifications sent.')
+        const whatsappStatus = notificationData?.applicant_whatsapp_queued ? 'WhatsApp update queued.' : 'WhatsApp update sent.'
+        setNotice(status === 'approved' ? `Delivery agent approved. In-app and email notification sent. ${whatsappStatus}` : `Application decision saved. In-app and email notification sent. ${whatsappStatus}`)
       }
     }
     await loadQueue(); setBusyId('')
