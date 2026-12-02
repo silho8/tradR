@@ -128,8 +128,8 @@ export default function BuyerOrders({ db, user, open, onOpenChange, onToast, onO
 
   return <>
     {user && <button type="button" className="buyer-orders-fab" onClick={() => onOpenChange(true)} aria-label="Open my orders">▤ <span>My orders</span>{activeCount > 0 && <b>{activeCount}</b>}</button>}
-    {open && <div className="workspace-page buyer-orders-page">
-      <section className="buyer-orders-page-content" role="region" aria-labelledby="buyer-orders-heading">
+    {open && <div className="modal-backdrop buyer-orders-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onOpenChange(false) }}>
+      <section className="form-modal buyer-orders-modal" role="dialog" aria-modal="true" aria-labelledby="buyer-orders-heading">
         <button type="button" className="modal-close modal-back-button" onClick={() => onOpenChange(false)} aria-label="Close orders">←</button>
         <span className="eyebrow">YOUR TRADR. PURCHASES</span>
         <div className="buyer-orders-title-row"><h2 id="buyer-orders-heading">My orders.</h2><div className="buyer-orders-title-actions">{sellerAction && <button type="button" className="buyer-orders-shop-action" onClick={sellerAction}>My shop <span>↗</span></button>}<button type="button" onClick={() => void loadOrders()} disabled={loading}>↻ Refresh</button></div></div>

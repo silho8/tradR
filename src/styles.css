@@ -2306,12 +2306,3 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
   .account-workspace-content .modal-close { top:0; }
   .workspace-page .order-chat-view { min-height:calc(100dvh - 110px); height:auto; max-height:none; }
 }
-
-/* My orders, activity and Seller Studio use the same first-level workspace as Account and Inbox. */
-.workspace-page-content,.buyer-orders-page-content{position:relative;width:min(100%,920px);margin:0 auto;padding:8px 0 28px;color:var(--navy);background:transparent;box-shadow:none;max-height:none;overflow:visible}
-.workspace-page-content .modal-close,.buyer-orders-page-content .modal-close{position:absolute!important;top:0;right:0}
-.workspace-page-content>h2,.buyer-orders-page-content>h2{font-family:var(--serif);font-size:clamp(30px,5vw,44px);letter-spacing:-.055em;color:var(--navy)}
-.workspace-page-content>p,.buyer-orders-page-content>p{max-width:680px;color:var(--muted,#71818a);font-size:12px;line-height:1.7}
-.buyer-orders-page-content{width:min(100%,1000px)}
-.buyer-orders-page-content .buyer-orders-title-row{padding-right:45px}
-@media(max-width:760px){.workspace-page-content,.buyer-orders-page-content{padding:0 0 24px}.buyer-orders-page-content .buyer-orders-title-row{padding-right:0}.buyer-orders-page-content .buyer-orders-title-actions{flex-wrap:wrap}}
