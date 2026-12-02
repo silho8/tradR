@@ -2380,3 +2380,7 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
   .order-chat-header { padding: 70px 12px 12px !important; }
   .order-chat-back { top: 12px; left: 12px; }
 }
+
+/* Secondary routes must not repeat the marketplace brand lockup. */
+.public-shop-topbar .brand,
+.admin-brand { display: none !important; }
