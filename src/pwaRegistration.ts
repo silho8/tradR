@@ -34,8 +34,26 @@ const updateSW = typeof window !== 'undefined' && 'serviceWorker' in navigator
       },
       onRegisteredSW(_swUrl, registration) {
         if (!registration) return
-        const checkForUpdate = () => { void registration.update().catch((error) => console.warn('[tradR PWA] Update check failed:', error)) }
-        window.setInterval(checkForUpdate, 60 * 60 * 1000)
+        const announceWaitingUpdate = () => {
+          // Keep an explicit waiting-worker check so foreground PWAs do not
+          // silently miss a release while the app is already open.
+          if (!registration.waiting || !navigator.serviceWorker.controller) return
+          ;(window as InstallPromptWindow).__tradrPwaUpdateAvailable = true
+          window.dispatchEvent(new Event('tradr-pwa-update-available'))
+        }
+        const checkForUpdate = () => {
+          void registration.update()
+            .then(announceWaitingUpdate)
+            .catch((error) => console.warn('[tradR PWA] Update check failed:', error))
+        }
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing
+          installing?.addEventListener('statechange', announceWaitingUpdate)
+        })
+        announceWaitingUpdate()
+        checkForUpdate()
+        // A one-hour interval kept foreground PWAs on old UI for too long.
+        window.setInterval(checkForUpdate, 60 * 1000)
         window.addEventListener('focus', checkForUpdate)
         window.addEventListener('pageshow', checkForUpdate)
         document.addEventListener('visibilitychange', () => {
