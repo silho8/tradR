@@ -2285,3 +2285,98 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 .order-inbox-backdrop{z-index:4}
 
 .settings-whatsapp-disclosure{display:block;margin:2px 0 4px;color:var(--muted,#687b84);font-size:10px;line-height:1.55}
+
+/* Responsive stacked panels: each overlay owns its own scroll area and layer. */
+.modal-backdrop {
+  isolation: isolate;
+  overscroll-behavior: contain;
+}
+.modal-backdrop > .form-modal,
+.modal-backdrop > .buyer-orders-modal,
+.modal-backdrop > .order-inbox-modal,
+.modal-backdrop > .admin-modal {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: min(100%, 620px);
+  max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.modal-backdrop > .form-modal {
+  padding-top: 82px !important;
+}
+.order-inbox-backdrop { z-index: 130 !important; }
+.buyer-orders-backdrop { z-index: 120 !important; }
+.settings-backdrop { z-index: 1400 !important; }
+
+/* tradR branding belongs on the homepage only, never inside secondary screens. */
+.modal-brand-mark,
+.confirmation-brand,
+.app-loading-brand { display: none !important; }
+.app-shell:has(.modal-backdrop) .site-header .brand { visibility: hidden; }
+
+/* Keep every page's first line safely below its back control. */
+.order-inbox-modal { padding-top: 82px !important; }
+.buyer-orders-modal { padding-top: 82px !important; }
+.activity-modal,
+.dashboard-modal,
+.settings-modal,
+.admin-modal,
+.listing-form-modal { padding-top: 82px !important; }
+.detail-modal .detail-content { padding-top: 82px; }
+.delivery-agent-page { padding-top: 88px !important; }
+.delivery-agent-page .modal-brand-mark { display: none !important; }
+
+/* Chat header is vertical so its title never sits beside the back button. */
+.order-chat-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding-top: 70px;
+}
+.order-chat-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+.order-chat-header > div { min-width: 0; }
+.order-chat-header-actions {
+  margin-left: 0 !important;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .modal-backdrop {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .modal-backdrop > .form-modal,
+  .modal-backdrop > .buyer-orders-modal,
+  .modal-backdrop > .order-inbox-modal,
+  .modal-backdrop > .admin-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 16px;
+    padding: 76px 18px calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  .order-inbox-backdrop { padding: 0 !important; }
+  .order-inbox-backdrop > .order-inbox-modal {
+    min-height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding: calc(78px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  .buyer-orders-backdrop > .buyer-orders-modal {
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-top: 78px !important;
+  }
+  .detail-modal { width: 100%; max-height: calc(100dvh - 16px); overflow-y: auto; }
+  .detail-modal .detail-content { padding: 78px 20px 24px; }
+  .delivery-agent-page { padding: calc(88px + env(safe-area-inset-top)) 18px 28px !important; }
+  .order-chat-header { padding: 70px 12px 12px !important; }
+  .order-chat-back { top: 12px; left: 12px; }
+}
