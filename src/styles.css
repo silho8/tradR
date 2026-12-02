@@ -2420,3 +2420,29 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
     display: none !important;
   }
 }
+
+/* Account opens above an order panel without discarding the current order context. */
+.settings-backdrop { z-index: 2147483001 !important; }
+@media (max-width: 760px) {
+  .mobile-bottom-nav button:last-child {
+    margin: 0 !important;
+    padding: 3px 0 !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #7c898c !important;
+    font-weight: 600 !important;
+  }
+  .mobile-bottom-nav button:last-child.active {
+    background: transparent !important;
+    color: var(--navy) !important;
+  }
+  .mobile-bottom-nav button:last-child.active::before { display: block !important; }
+  .mobile-bottom-nav button:last-child svg { width: 20px !important; height: 20px !important; }
+  .theme-dark .mobile-bottom-nav button:last-child,
+  .theme-dark .mobile-bottom-nav button:last-child.active {
+    background: transparent !important;
+    color: #e4edf1 !important;
+  }
+}
