@@ -2285,17 +2285,3 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
 .order-inbox-backdrop{z-index:4}
 
 .settings-whatsapp-disclosure{display:block;margin:2px 0 4px;color:var(--muted,#687b84);font-size:10px;line-height:1.55}
-
-/* Shared first-level app pages: inbox, order chat and account settings. */
-.app-shell:has(.workspace-page) .figcraft-marketplace-layout,
-.app-shell:has(.workspace-page) .site-footer,
-.app-shell:has(.workspace-page) .mobile-bottom-nav { display:none!important; }
-.workspace-page { display:block; width:min(100% - 40px, 920px); min-height:calc(100dvh - 120px); margin:28px auto 48px; padding:28px; background:var(--paper); color:var(--navy); border:1px solid var(--line); }
-.workspace-page .order-inbox-modal { width:100%; max-width:none; max-height:none; min-height:0; padding:0; overflow:visible; background:transparent; box-shadow:none; }
-.workspace-page .settings-modal { width:100%; max-width:680px; max-height:none; margin:0 auto; padding:0; overflow:visible; background:transparent; box-shadow:none; }
-.workspace-page .order-chat-view { min-height:calc(100dvh - 180px); height:auto; max-height:none; }
-.workspace-page .modal-close { position:static; float:right; margin:0 0 12px 12px; }
-@media(max-width:760px){
-  .workspace-page { width:100%; min-height:calc(100dvh - 65px); margin:0; padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); border:0; }
-  .workspace-page .order-chat-view { min-height:calc(100dvh - 110px); height:auto; max-height:none; }
-}
