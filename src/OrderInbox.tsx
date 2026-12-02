@@ -216,13 +216,21 @@ export default function OrderInbox({db,user,open,openOrderId,onOpenChange,onOpen
       .subscribe()
     return ()=>{void db.removeChannel(channel)}
   },[db,open,user?.id,loadInbox])
+  const openAccountFromInbox = () => {
+    // Close both inbox and selected chat state before opening the account
+    // surface. This prevents a stale full-screen order layer sitting above it.
+    setSelectedOrderId(null)
+    onOpenOrderHandled()
+    onOpenChange(false)
+    onOpenAccount?.()
+  }
   if(!open||!user)return null
-  if(selectedOrderId)return <div className="modal-backdrop order-inbox-backdrop"><div className="order-inbox-modal"><OrderChat db={db} user={user} orderId={selectedOrderId} onBack={()=>{setSelectedOrderId(null);onOpenOrderHandled();void loadInbox()}} onAccount={()=>{if(onOpenAccount)onOpenAccount();else onOpenChange(false)}} onToast={onToast} /></div></div>
+  if(selectedOrderId)return <div className="modal-backdrop order-inbox-backdrop"><div className="order-inbox-modal"><OrderChat db={db} user={user} orderId={selectedOrderId} onBack={()=>{setSelectedOrderId(null);onOpenOrderHandled();void loadInbox()}} onAccount={openAccountFromInbox} onToast={onToast} /></div></div>
   const latestByOrder=new Map<string,ChatMessage>(),unreadByOrder=new Map<string,number>()
   for(const message of [...messages].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))){if(!latestByOrder.has(message.order_id))latestByOrder.set(message.order_id,message);if(message.sender_id!==user.id&&!message.recipient_read_at)unreadByOrder.set(message.order_id,(unreadByOrder.get(message.order_id)||0)+1)}
   return <div className="modal-backdrop order-inbox-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onOpenChange(false)}}>
     <section className="form-modal order-inbox-modal" role="dialog" aria-modal="true" aria-labelledby="order-inbox-heading">
-      <div className="order-inbox-top-actions"><button type="button" className="order-inbox-account" onClick={()=>{if(onOpenAccount)onOpenAccount();else onOpenChange(false)}}>Account</button><button type="button" className="modal-close modal-back-button" onClick={()=>onOpenChange(false)} aria-label="Close inbox">←</button></div><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">BUYER, SELLER & AGENT MESSAGES</span>
+      <div className="order-inbox-top-actions"><button type="button" className="order-inbox-account" onClick={openAccountFromInbox}>Account</button><button type="button" className="modal-close modal-back-button" onClick={()=>onOpenChange(false)} aria-label="Close inbox">←</button></div><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">BUYER, SELLER & AGENT MESSAGES</span>
       <div className="order-inbox-title"><h2 id="order-inbox-heading">Your inbox.</h2><button type="button" onClick={()=>void loadInbox()} disabled={loading}>↻ Refresh</button></div>
       <p>Conversations stay attached to each order. Leave the app and return through My orders or your Errand delivery task.</p>
       {loading?<div className="order-chat-empty">Loading conversations…</div>:orders.length?<div className="order-inbox-list">{orders.map(order=>{

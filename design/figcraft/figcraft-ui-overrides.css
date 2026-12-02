@@ -531,3 +531,7 @@ h1,h2,h3,h4,.brand-word,.brand-mark{font-family:var(--tradr-font-display)}
  .hero-art::before{width:84px}.hero-art::after{width:104px}
 }
 @media(max-width:700px){.figcraft-desktop-sidebar,.desktop-cart-button{display:none!important}.figcraft-marketplace-layout{display:block;padding:0}}
+
+/* Account must always sit above order inbox/chat overlays. */
+.order-inbox-backdrop{z-index:130!important}
+.settings-backdrop{z-index:1400!important}
