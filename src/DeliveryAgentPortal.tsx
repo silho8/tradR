@@ -32,14 +32,13 @@ type DeliveryTask = {
   items: Array<{ title: string; quantity: number }>
 }
 
-export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onToast, standalone = false, vapidPublicKey, onRequestSignIn }: {
+export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onToast, standalone = false, onRequestSignIn }: {
   db: SupabaseClient
   user: { id: string } | null
   open: boolean
   onOpenChange: (open: boolean) => void
   onToast: (message: string) => void
   standalone?: boolean
-  vapidPublicKey?: string
   onRequestSignIn?: () => void
 }) {
   const [agent, setAgent] = useState<Agent | null>(null)
@@ -146,29 +145,11 @@ export default function DeliveryAgentPortal({ db, user, open, onOpenChange, onTo
     }
     setBusy('apply')
     try {
-      if (!vapidPublicKey || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-        throw new Error('Push notifications are required for Errand agents, but this browser does not support the required setup.')
-      }
-      if (Notification.permission !== 'granted') {
-        const permission = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission()
-        if (permission !== 'granted') throw new Error('Allow notifications to continue with your Errand application. You can enable them in your browser site settings.')
-      }
       if (!user) throw new Error('Your sign-in session expired. Sign in again to submit your application.')
       const idExt = governmentId.type === 'application/pdf' ? 'pdf' : governmentId.type === 'image/png' ? 'png' : 'jpg'
       const selfieExt = selfie.type === 'image/png' ? 'png' : 'jpg'
       const idPath = user.id + '/lcu-student-proof-' + crypto.randomUUID() + '.' + idExt
       const selfiePath = user.id + '/selfie-' + crypto.randomUUID() + '.' + selfieExt
-      const registration = await navigator.serviceWorker.ready
-      const subscription = await registration.pushManager.getSubscription() ?? await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: Uint8Array.from(atob(vapidPublicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - vapidPublicKey.length % 4) % 4)), char => char.charCodeAt(0)),
-      })
-      const pushJson = subscription.toJSON()
-      if (!pushJson.endpoint || !pushJson.keys?.p256dh || !pushJson.keys?.auth) throw new Error('Could not complete secure push-notification setup.')
-      const { error: pushError } = await db.from('push_subscriptions').upsert({
-        user_id: user.id, endpoint: pushJson.endpoint, p256dh: pushJson.keys.p256dh, auth: pushJson.keys.auth, updated_at: new Date().toISOString(),
-      }, { onConflict: 'endpoint' })
-      if (pushError) throw pushError
       const { error: idError } = await db.storage.from('delivery-agent-verification').upload(idPath, governmentId, { contentType: governmentId.type, upsert: false })
       if (idError) throw idError
       const { error: selfieError } = await db.storage.from('delivery-agent-verification').upload(selfiePath, selfie, { contentType: selfie.type, upsert: false })
