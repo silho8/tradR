@@ -1607,6 +1607,7 @@ export type Database = {
         Row: {
           account_last4: string
           account_name: string
+          account_number: string | null
           admin_note: string | null
           amount_kobo: number
           bank_code: string
@@ -1617,7 +1618,7 @@ export type Database = {
           last_reminder_at: string | null
           paid_at: string | null
           paid_by: string | null
-          payout_recipient_code: string
+          payout_recipient_code: string | null
           profile_id: string
           reminder_count: number
           requested_at: string
@@ -1632,6 +1633,7 @@ export type Database = {
         Insert: {
           account_last4: string
           account_name: string
+          account_number?: string | null
           admin_note?: string | null
           amount_kobo: number
           bank_code: string
@@ -1642,7 +1644,7 @@ export type Database = {
           last_reminder_at?: string | null
           paid_at?: string | null
           paid_by?: string | null
-          payout_recipient_code: string
+          payout_recipient_code?: string | null
           profile_id: string
           reminder_count?: number
           requested_at?: string
@@ -1656,6 +1658,7 @@ export type Database = {
         Update: {
           account_last4?: string
           account_name?: string
+          account_number?: string | null
           admin_note?: string | null
           amount_kobo?: number
           bank_code?: string
@@ -1666,7 +1669,7 @@ export type Database = {
           last_reminder_at?: string | null
           paid_at?: string | null
           paid_by?: string | null
-          payout_recipient_code?: string
+          payout_recipient_code?: string | null
           profile_id?: string
           reminder_count?: number
           requested_at?: string
@@ -1828,13 +1831,14 @@ export type Database = {
         Row: {
           account_last4: string
           account_name: string
+          account_number: string | null
           bank_code: string
           bank_name: string
           created_at: string
           id: string
           profile_id: string
           provider: string
-          recipient_code: string
+          recipient_code: string | null
           status: string
           updated_at: string
           vendor_id: string | null
@@ -1844,13 +1848,14 @@ export type Database = {
         Insert: {
           account_last4: string
           account_name: string
+          account_number?: string | null
           bank_code: string
           bank_name: string
           created_at?: string
           id?: string
           profile_id: string
           provider?: string
-          recipient_code: string
+          recipient_code?: string | null
           status?: string
           updated_at?: string
           vendor_id?: string | null
@@ -1859,13 +1864,14 @@ export type Database = {
         Update: {
           account_last4?: string
           account_name?: string
+          account_number?: string | null
           bank_code?: string
           bank_name?: string
           created_at?: string
           id?: string
           profile_id?: string
           provider?: string
-          recipient_code?: string
+          recipient_code?: string | null
           status?: string
           updated_at?: string
           vendor_id?: string | null

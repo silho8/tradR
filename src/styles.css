@@ -1261,6 +1261,7 @@
 .seller-payment-error,.seller-payment-notice{font-size:10px;line-height:1.5}
 .seller-payment-error{color:#a13232}
 .seller-payment-notice{color:#38632f}
+.seller-payment-warning{padding:10px 12px;border:1px solid #e9d9ad;border-radius:10px;background:#fff8e7;color:#78551c;font-size:10px;line-height:1.55}
 .seller-payment-loading{padding:12px;color:#758895;font-size:11px}
 .order-chat-support{margin-left:auto;white-space:nowrap;border:1px solid #d8e2dd;border-radius:999px;background:#f7faf5;color:#102A43;padding:9px 13px;font-size:10px;font-weight:800}
 .order-chat-support-form{display:grid;gap:9px;padding:14px 16px;border-bottom:1px solid #e3eae5;background:#f7faf5}
