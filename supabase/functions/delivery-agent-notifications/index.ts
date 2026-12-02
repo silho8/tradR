@@ -149,7 +149,7 @@ Deno.serve(async req => {
           : "Your tradR. Errand delivery-agent access is currently suspended. Please contact the tradR. team if you need clarification.";
       const html = `<div style="font-family:Arial,sans-serif;max-width:580px;margin:auto;color:#172b3a"><div style="background:#102a43;color:#c6e28b;padding:22px;font-size:24px;font-weight:bold">tradR.</div><div style="padding:28px 22px"><p style="color:#718096;font-size:12px;font-weight:bold;letter-spacing:1.5px">ERRAND · APPLICATION UPDATE</p><h1>${heading}</h1><p>Hi ${esc(agent.display_name)},</p><p>${message}</p><p><a href="https://errand.tradrr.store/" style="display:inline-block;background:#c6e28b;color:#102a43;padding:13px 18px;text-decoration:none;font-weight:bold">Open tradR. Errand</a></p><p style="color:#687782;font-size:13px">Need help? Reply to this email or contact support@tradrr.store.</p></div></div>`;
       const emailResult = await sendEmail(emailKey, recipient, subject, html);
-      const whatsapp = await sendApplicantWhatsApp(admin, agent, approved);
+      const whatsapp = { sent: false, reason: "queued_by_database_trigger" };
       return respond({
         success: emailResult.ok,
         applicant_email_sent: emailResult.ok,

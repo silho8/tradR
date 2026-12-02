@@ -61,6 +61,55 @@ Deno.serve(async(req:Request)=>{
     failed++;results.push({id:row.id,result:"worker_error"});
    }
   }
-  return json({success:true,template:templateName,template_status:template.status,language,queued:rows?.length??0,sent,failed,skipped,results});
+  // Recover jobs abandoned by a crashed worker before claiming fresh work.
+  await admin.from("whatsapp_transactional_queue").update({status:"pending",next_attempt_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("status","processing").lt("updated_at",new Date(Date.now()-15*60*1000).toISOString());
+  // Transactional messages are processed only after the recipient's introduction is recorded.
+  const {data:txRows,error:txError}=await admin.from("whatsapp_transactional_queue")
+    .select("id,event_key,phone_e164,user_id,template_name,language_code,body_parameters,attempt_count")
+    .in("status",["pending","failed"]).lte("next_attempt_at",new Date().toISOString())
+    .lt("attempt_count",12).order("created_at",{ascending:true}).limit(25);
+  if(txError)throw txError;
+  let txSent=0,txFailed=0,txWaitingIntro=0,txPaused=0;
+  const templateCache=new Map<string,any>();
+  for(const row of txRows??[]){
+    const {data:intro,error:introError}=await admin.from("whatsapp_contact_introductions").select("phone_e164").eq("phone_e164",row.phone_e164).maybeSingle();
+    if(introError)throw introError;
+    if(!intro){
+      await admin.rpc("enqueue_whatsapp_intro",{p_phone:row.phone_e164,p_user_id:row.user_id,p_source:"transactional_retry",p_source_ref:row.event_key});
+      txWaitingIntro++;continue;
+    }
+    const {data:claimed,error:claimError}=await admin.from("whatsapp_transactional_queue")
+      .update({status:"processing",attempt_count:row.attempt_count+1,updated_at:new Date().toISOString()})
+      .eq("id",row.id).in("status",["pending","failed"]).select("id").maybeSingle();
+    if(claimError||!claimed)continue;
+    try{
+      let verified=templateCache.get(row.template_name+":"+row.language_code);
+      if(!verified){
+        const checkUrl=new URL(`https://graph.facebook.com/${version}/${wabaId}/message_templates`);
+        checkUrl.searchParams.set("name",row.template_name);checkUrl.searchParams.set("fields","name,status,language,components");
+        const checkResponse=await fetch(checkUrl,{headers:{Authorization:`Bearer ${waToken}`}});
+        const checkPayload=await checkResponse.json().catch(()=>({}));
+        if(!checkResponse.ok||checkPayload?.error)throw new Error("template_lookup_failed_"+String(checkPayload?.error?.code??checkResponse.status));
+        verified=(Array.isArray(checkPayload?.data)?checkPayload.data:[]).find((item:any)=>item.name===row.template_name&&item.language===row.language_code)??null;
+        templateCache.set(row.template_name+":"+row.language_code,verified);
+      }
+      if(!verified||verified.status!=="APPROVED"){
+        await admin.from("whatsapp_transactional_queue").update({status:"pending",attempt_count:row.attempt_count,next_attempt_at:new Date(Date.now()+30*60000).toISOString(),last_error:"template_not_approved_or_missing",updated_at:new Date().toISOString()}).eq("id",row.id);
+        txPaused++;continue;
+      }
+      const params=Array.isArray(row.body_parameters)?row.body_parameters:[];
+      const response=await fetch(`https://graph.facebook.com/${version}/${phoneId}/messages`,{method:"POST",headers:{Authorization:`Bearer ${waToken}`,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:String(row.phone_e164).replace(/\D/g,""),type:"template",template:{name:row.template_name,language:{code:row.language_code},components:params.length?[{type:"body",parameters:params.map((value:unknown)=>({type:"text",text:String(value??"")}))}]:[]}})});
+      const payload=await response.json().catch(()=>({}));const messageId=payload?.messages?.[0]?.id??null;
+      if(!response.ok||payload?.error||!messageId)throw new Error("meta_send_"+String(payload?.error?.code??response.status));
+      await admin.from("whatsapp_transactional_queue").update({status:"sent",provider_message_id:messageId,sent_at:new Date().toISOString(),last_error:null,updated_at:new Date().toISOString()}).eq("id",row.id);
+      txSent++;
+    }catch(error){
+      const attempts=row.attempt_count+1,terminal=attempts>=12,delay=Math.min(1440,5*Math.pow(2,Math.min(attempts-1,8)));
+      const safe=error instanceof Error?error.message.slice(0,120):"worker_error";
+      await admin.from("whatsapp_transactional_queue").update({status:terminal?"blocked":"failed",next_attempt_at:new Date(Date.now()+delay*60000).toISOString(),last_error:safe,updated_at:new Date().toISOString()}).eq("id",row.id);
+      txFailed++;
+    }
+  }
+  return json({success:true,template:templateName,template_status:template.status,language,intro:{queued:rows?.length??0,sent,failed,skipped},transactional:{queued:txRows?.length??0,sent:txSent,failed:txFailed,waiting_for_intro:txWaitingIntro,paused_for_template:txPaused}});
  }catch(error){console.error("whatsapp-intro-queue-worker failed:",error instanceof Error?error.message:"unknown");return json({error:"WhatsApp introduction queue processing failed."},500);}
 });
