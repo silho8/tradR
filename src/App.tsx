@@ -1099,6 +1099,23 @@ export default function App() {
     </article>
   }) : <div className="dashboard-empty"><b>No legacy handover records yet.</b><span>New purchases are managed through tradR checkout and your order dashboard.</span></div>
 
+  const closeMobileNavigationPanels = () => {
+    window.dispatchEvent(new Event('tradr:close-cart'))
+    setSearchOpen(false)
+    setSettingsOpen(false)
+    setBuyerOrdersOpen(false)
+    setOrderInboxOpen(false)
+    setChatOrderId(null)
+    setDashboardOpen(false)
+    setActivityOpen(false)
+    setSelected(null)
+    setShopPreview(null)
+    setListingOpen(false)
+    setVendorOnboardingOpen(false)
+    setAuthOpen(false)
+    setReportTarget(null)
+  }
+
   if (shopPageId) {
     const publicShop = shopPageQuery.data
     const shareUrl = window.location.origin + '/shop/' + shopPageId
@@ -1177,11 +1194,11 @@ export default function App() {
 
     <footer className="site-footer"><a className="brand" href="#"><span className="brand-mark">t<span>.</span></span><span className="brand-word">tradR<span>.</span></span></a><span className="footer-note">GOOD FINDS TRAVEL FAST.</span><span className="footer-copy">© 2026 tradR.</span><span className="footer-made-for"><span>Made for</span><img src="/assets/lead-city-university-logo.png" alt="Lead City University" /></span><button onClick={() => setToast('For safety concerns, please contact the tradR admin team.')}>Safety & support ↗</button></footer>
     <nav className={orderInboxOpen ? "mobile-bottom-nav order-inbox-active" : "mobile-bottom-nav"} aria-label="Main navigation">
-      <button className={mobileTab === 'explore' ? 'active' : ''} onClick={() => { window.dispatchEvent(new Event('tradr:close-cart')); setMobileTab('explore'); setSearchOpen(false); setSavedOnly(false); setCategory('All finds'); setSearch(''); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }) }}><Icon name="search" size={20}/>Explore</button>
-      <button className={mobileTab === 'cart' ? 'active mobile-nav-cart' : 'mobile-nav-cart'} onClick={() => { setMobileTab('cart'); window.dispatchEvent(new Event('tradr:open-cart')) }}><Icon name="cart" size={20}/>Cart</button>
-      <button className={mobileTab === 'saved' ? 'active' : ''} onClick={() => { window.dispatchEvent(new Event('tradr:close-cart')); setMobileTab('saved'); setSavedOnly(true); setSearchOpen(false); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); if (!favorites.length) setToast('Save a find with the heart button and it will appear here.') }}><Icon name="heart" size={20}/>Saved{favorites.length > 0 && <sup>{favorites.length}</sup>}</button>
-      <button className={mobileTab === 'orders' ? 'active' : ''} onClick={() => { window.dispatchEvent(new Event('tradr:close-cart')); setSettingsOpen(false); setMobileTab('orders'); if (user) setBuyerOrdersOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }}><Icon name="orders" size={20}/>Orders</button>
-      <button className={mobileTab === 'account' ? 'active' : ''} onClick={() => { window.dispatchEvent(new Event('tradr:close-cart')); setMobileTab('account'); if (user) setSettingsOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }}><Icon name="user" size={20}/>Account</button>
+      <button className={mobileTab === 'explore' ? 'active' : ''} onClick={() => { closeMobileNavigationPanels(); setMobileTab('explore'); setSavedOnly(false); setCategory('All finds'); setSearch(''); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }) }}><Icon name="search" size={20}/>Explore</button>
+      <button className={mobileTab === 'cart' ? 'active mobile-nav-cart' : 'mobile-nav-cart'} onClick={() => { closeMobileNavigationPanels(); setMobileTab('cart'); window.dispatchEvent(new Event('tradr:open-cart')) }}><Icon name="cart" size={20}/>Cart</button>
+      <button className={mobileTab === 'saved' ? 'active' : ''} onClick={() => { closeMobileNavigationPanels(); setMobileTab('saved'); setSavedOnly(true); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' }); if (!favorites.length) setToast('Save a find with the heart button and it will appear here.') }}><Icon name="heart" size={20}/>Saved{favorites.length > 0 && <sup>{favorites.length}</sup>}</button>
+      <button className={mobileTab === 'orders' ? 'active' : ''} onClick={() => { closeMobileNavigationPanels(); setMobileTab('orders'); if (user) setBuyerOrdersOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }}><Icon name="orders" size={20}/>Orders</button>
+      <button className={mobileTab === 'account' ? 'active' : ''} onClick={() => { closeMobileNavigationPanels(); setMobileTab('account'); if (user) setSettingsOpen(true); else { setAuthMode('signin'); setAuthOpen(true) } }}><Icon name="user" size={20}/>Account</button>
     </nav>
 
     {shopPreview && <div className="modal-backdrop shop-preview-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setShopPreview(null) }}><section className="shop-preview-modal" role="dialog" aria-modal="true" aria-label={`${shopPreview.shop_name} shop`}><button type="button" className="modal-close" onClick={() => setShopPreview(null)} aria-label="Close shop profile"><Icon name="close"/></button><header className="shop-preview-header"><span className="shop-preview-avatar">{shopPreview.logo_url ? <img src={shopPreview.logo_url} alt=""/> : (shopPreview.shop_name?.[0] ?? 'L').toUpperCase()}</span><div><span className="eyebrow">MEET THE SELLER</span><h2>{shopPreview.shop_name}</h2><small>Lead City University · Ibadan</small>{shopPreview.id && ratingsQuery.data?.[shopPreview.id] && <b className="shop-preview-rating">★ {ratingsQuery.data[shopPreview.id].average.toFixed(1)} · {ratingsQuery.data[shopPreview.id].count} verified review{ratingsQuery.data[shopPreview.id].count === 1 ? '' : 's'}</b>}</div></header>{shopPreview.bio?.trim() && <p className="shop-preview-bio">{shopPreview.bio}</p>}<div className="shop-preview-listings-head"><span>FROM THIS SHOP</span><b>{(query.data ?? []).filter(item => item.vendor?.id === shopPreview.id).length} listings</b></div>{(query.data ?? []).filter(item => item.vendor?.id === shopPreview.id).length ? <div className="shop-preview-grid">{(query.data ?? []).filter(item => item.vendor?.id === shopPreview.id).map(item => <button type="button" className="shop-preview-product" key={item.id} onClick={() => { setShopPreview(null); setSelectedImageIndex(0); setSelected(item); void recordListingEvent(item.id, 'view') }}><img src={img(item)} alt="" loading="lazy"/><span><b>{item.title}</b><strong>{money(Number(item.price_ngn))}</strong></span></button>)}</div> : <p className="shop-preview-empty">This shop has no other active listings right now.</p>}<div className="shop-preview-actions"><button type="button" className="modal-primary" onClick={() => { if (shopPreview.id) { window.history.pushState({}, '', '/shop/' + shopPreview.id); setShopPageId(shopPreview.id); setShopPreview(null); void shopPageQuery.refetch() } }}>View full shop <Icon name="arrow"/></button><button type="button" className="shop-preview-share" onClick={() => { if (shopPreview.id) void navigator.clipboard?.writeText(window.location.origin + '/shop/' + shopPreview.id).then(() => setToast('Shop link copied.')).catch(() => setToast('Could not copy the link on this browser.')) }}>Copy shop link</button></div><small className="shop-preview-footnote">Listings shown are currently active on tradR.</small></section></div>}
