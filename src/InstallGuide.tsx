@@ -48,10 +48,10 @@ function detectBrowser(): BrowserGuide {
   }
   if (ios && /CriOS/i.test(ua)) return {
     name: 'Chrome on iPhone',
-    menu: 'Tap the Share icon in Chrome.',
+    menu: 'Tap the Share button in Chrome.',
     action: 'Choose “Add to Home Screen”. If you don’t see it, scroll the Share menu.',
     confirm: 'Tap “Add” in the top-right corner.',
-    menuIcon: '↗',
+    menuIcon: 'Share',
     shareBased: true,
   }
   if (ios && /FxiOS/i.test(ua)) return {
@@ -59,7 +59,7 @@ function detectBrowser(): BrowserGuide {
     menu: 'Tap the Share button in Firefox.',
     action: 'Look for “Add to Home Screen” in the share options.',
     confirm: 'Tap “Add” to place tradR on your Home Screen.',
-    menuIcon: '↗',
+    menuIcon: 'Share',
     shareBased: true,
   }
   if (ios && /EdgiOS/i.test(ua)) return {
@@ -67,15 +67,15 @@ function detectBrowser(): BrowserGuide {
     menu: 'Open the Share menu in Edge.',
     action: 'Choose “Add to Home Screen” from the available actions.',
     confirm: 'Tap “Add” to finish.',
-    menuIcon: '↗',
+    menuIcon: 'Share',
     shareBased: true,
   }
   if (ios) return {
     name: 'Safari on iPhone',
-    menu: 'Tap the Share button at the bottom of Safari (the square with an arrow).',
+    menu: 'Tap the Share button at the bottom of Safari (the Share button).',
     action: 'Scroll the menu and tap “Add to Home Screen”.',
     confirm: 'Keep the name tradR, then tap “Add” in the top-right.',
-    menuIcon: '↗',
+    menuIcon: 'Share',
     shareBased: true,
   }
   if (/SamsungBrowser/i.test(ua)) return {
@@ -125,7 +125,7 @@ function detectBrowser(): BrowserGuide {
     menu: 'Look for the install icon at the right side of the address bar, or open the ⋮ menu.',
     action: 'Choose “Install this site as an app”.',
     confirm: 'Confirm the installation when Chrome asks.',
-    menuIcon: '↓',
+    menuIcon: 'Install',
   }
   return {
     name: /Android/i.test(ua) ? 'Your Android browser' : 'Your browser',
@@ -257,7 +257,7 @@ export default function InstallGuide({ appName = 'tradR' }: { appName?: 'tradR' 
 
   const steps = guide.inApp ? [
     { label: 'Open the menu', detail: guide.menu, visual: guide.menuIcon },
-    { label: 'Switch browsers', detail: guide.action, visual: '↗' },
+    { label: 'Switch browsers', detail: guide.action, visual: '' },
     { label: `Install ${productName}`, detail: guide.confirm.replaceAll('tradR', productName), visual: appName === 'Errand' ? 'e.' : 't.' },
   ] : [
     { label: 'Open the menu', detail: guide.menu, visual: guide.menuIcon },
@@ -279,7 +279,7 @@ export default function InstallGuide({ appName = 'tradR' }: { appName?: 'tradR' 
       <p className="install-guide-browser">{guide.name}</p>
       <h2 id="install-guide-title">Add {productName} to your {isMobileDevice ? 'phone' : 'device'}.</h2>
       <p className="install-guide-copy">{productDescription}</p>
-      <button className="install-guide-native" type="button" onClick={() => void installNow()}>{isIos ? `Add ${productName} to Home Screen` : `Install ${productName}`} <span>↓</span></button>
+      <button className="install-guide-native" type="button" onClick={() => void installNow()}>{isIos ? `Add ${productName} to Home Screen` : `Install ${productName}`}</button>
       {nativeStatus && <p className="install-guide-status" role="status">{nativeStatus}</p>}
       <button className="install-guide-manual" type="button" onClick={() => { setTutorialOpen(value => !value); setStep(0); setNativeStatus('') }}>{tutorialOpen ? 'Hide installation guide' : 'How to install manually'}</button>
       {tutorialOpen && <div className="install-guide-tutorial">
@@ -290,7 +290,7 @@ export default function InstallGuide({ appName = 'tradR' }: { appName?: 'tradR' 
         </div>
         <div className="install-guide-actions">
           <button type="button" className="install-guide-back" onClick={() => step > 0 ? setStep(value => value - 1) : setTutorialOpen(false)}>{step > 0 ? 'Back' : 'Close guide'}</button>
-          <button type="button" className="install-guide-next" onClick={() => step < 2 ? setStep(value => value + 1) : setTutorialOpen(false)}>{step < 2 ? 'Next step' : 'Done'} <span>↗</span></button>
+          <button type="button" className="install-guide-next" onClick={() => step < 2 ? setStep(value => value + 1) : setTutorialOpen(false)}>{step < 2 ? 'Next step' : 'Done'}</button>
         </div>
       </div>}
       <p className="install-guide-footnote">Free to add. No app store needed.</p>

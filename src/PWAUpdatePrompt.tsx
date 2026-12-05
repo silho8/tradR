@@ -42,7 +42,7 @@ export default function PWAUpdatePrompt() {
 
   return (
     <aside className="pwa-update-banner" role="status" aria-live="polite">
-      <span className="pwa-update-icon" aria-hidden="true">↻</span>
+      <span className="pwa-update-icon" aria-hidden="true">NEW</span>
       <span className="pwa-update-copy">
         <strong>{updateError ? 'Update needs another try' : 'A new version is ready'}</strong>
         <small>{updateError || `Update ${appLabel} to get the latest improvements.`}</small>

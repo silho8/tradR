@@ -63,7 +63,7 @@ export default function SellerPaymentDetails({ db, onVerified, required = false 
     {loading ? <div className="seller-payment-loading">Loading secure bank options…</div> : <>
       <label>Bank<select value={bankCode} onChange={event => setBankCode(event.target.value)}><option value="">Choose your bank</option>{banks.map(bank => <option key={bank.code} value={bank.code}>{bank.name}</option>)}</select></label>
       <label>Account number<input value={accountNumber} onChange={event => setAccountNumber(event.target.value.replace(/[^0-9\s]/g, '').slice(0, 12))} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="10-digit account number"/></label>
-      <button type="button" className="seller-payment-save" onClick={() => void save()} disabled={saving || !bankCode || accountNumber.replace(/\s/g, '').length !== 10}>{saving ? 'Verifying account…' : account ? 'Verify new bank account' : 'Verify & save bank account'} <span>↗</span></button>
+      <button type="button" className="seller-payment-save" onClick={() => void save()} disabled={saving || !bankCode || accountNumber.replace(/\s/g, '').length !== 10}>{saving ? 'Verifying account…' : account ? 'Verify new bank account' : 'Verify & save bank account'}</button>
     </>}
     {error && <small className="seller-payment-error" role="alert">{error}</small>}
     {notice && <small className="seller-payment-notice" role="status">{notice}</small>}

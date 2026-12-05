@@ -272,7 +272,7 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
 
     {open && <div className="modal-backdrop cart-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false) }}>
       <section className="form-modal cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-heading">
-        <button type="button" className="modal-close modal-back-button" onClick={() => setOpen(false)} aria-label="Close cart">×</button>
+        <button type="button" className="modal-close modal-back-button" onClick={() => setOpen(false)} aria-label="Close cart"></button>
         <span className="eyebrow">SHOPPING CART</span>
         <h2 id="cart-heading">Your cart.</h2>
         {lines.length ? <>
@@ -289,9 +289,9 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
             <label>Note for the shop (optional)<textarea value={buyerNote} onChange={event => setBuyerNote(event.target.value)} rows={2} maxLength={1000} placeholder="Anything the seller should know?"/></label>
           </div>
           <div className="cart-total"><span>Total to pay</span><b>{money(total)}</b></div>
-          <button type="button" className="modal-primary cart-checkout-button" disabled={busy || !lines.length} onClick={() => void checkout()}>{busy ? 'Preparing secure checkout…' : 'Continue to secure payment'} <span>↗</span></button>
+          <button type="button" className="modal-primary cart-checkout-button" disabled={busy || !lines.length} onClick={() => void checkout()}>{busy ? 'Preparing secure checkout…' : 'Continue to secure payment'}</button>
           <small className="form-footnote">Your order is created using current shop prices. The shop chooses the delivery method when accepting your order. Payment is confirmed securely by Paystack.</small>
-        </> : <div className="cart-empty"><b>Your cart is taking a little break.</b><p>Add something from a shop to get started.</p><button type="button" className="modal-primary" onClick={() => setOpen(false)}>Keep exploring <span>↗</span></button></div>}
+        </> : <div className="cart-empty"><b>Your cart is taking a little break.</b><p>Add something from a shop to get started.</p><button type="button" className="modal-primary" onClick={() => setOpen(false)}>Keep exploring</button></div>}
       </section>
     </div>}
   </>
