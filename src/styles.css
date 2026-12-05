@@ -2498,3 +2498,11 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
  .delivery-agent-page .modal-brand-mark{margin-top:12px}
 }
 @media(prefers-reduced-transparency:reduce){.errand-app-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}}
+
+/* Email confirmation recovery */
+.confirmation-resend{display:grid;gap:10px;width:min(100%,360px);margin-top:18px;text-align:left}
+.confirmation-resend label{font-size:10px;font-weight:800;color:#415764}
+.confirmation-resend input{width:100%;min-height:46px;padding:12px;border:1px solid #d5ded3;border-radius:3px;background:#fff;color:var(--navy);font-size:13px}
+.confirmation-resend>small{font-size:10px;line-height:1.6;color:#6e7d81}
+.confirmation-actions .auth-notice{margin:0;text-align:left}
+.confirmation-secondary:disabled{opacity:.55;cursor:not-allowed}

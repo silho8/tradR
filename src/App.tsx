@@ -15,6 +15,7 @@ const AdminPanel = lazy(() => import('./AdminPanel'))
 const currentAppPath = () => window.location.pathname.replace(/\/+$/, '') || '/'
 const isErrandAppRoute = () => window.location.hostname.toLowerCase() === 'errand.tradrr.store' || currentAppPath() === '/errand'
 const isAdminAppRoute = () => window.location.hostname.toLowerCase() === 'admin.tradrr.store' || currentAppPath() === '/admin'
+const authCallbackUrl = (path: '/auth/confirmed' | '/auth/reset-password') => `${window.location.origin}${path}`
 
 const categories = [
   ['All finds', 'grid'], ['Food & Drinks', 'utensils'], ['Fashion & Thrift', 'shirt'], ['Electronics', 'headphones'],
@@ -49,7 +50,7 @@ const db = url && key ? createClient(url, key) : null
 const money = (n: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n)
 const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
 function decodeBase64Url(value: string) { const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4); return Uint8Array.from(atob(padded), char => char.charCodeAt(0)) }
-type Confirmation = { kind: 'success' | 'info' | 'error'; eyebrow: string; title: string; message: string; detail?: string; primaryLabel: string; action: 'dismiss' | 'shop'; secondaryLabel?: string; shopSubmitted?: boolean }
+type Confirmation = { kind: 'success' | 'info' | 'error'; eyebrow: string; title: string; message: string; detail?: string; primaryLabel: string; action: 'dismiss' | 'shop'; secondaryLabel?: string; shopSubmitted?: boolean; canResendConfirmation?: boolean }
 type PaymentReturn = { txRef: string; state: 'checking' | 'pending' | 'succeeded' | 'failed' | 'cancelled' | 'error'; listingTitle?: string; expiresAt?: string; subscriptionType?: 'listing' | 'shop_monthly'; message?: string; checkoutCancelled?: boolean }
 type AppNotification = { id: string; kind: string; title: string; message: string; entity_type: string | null; entity_id: string | null; read_at: string | null; created_at: string }
 
@@ -169,7 +170,9 @@ export default function App() {
   const [paymentRetry, setPaymentRetry] = useState(0)
   const [authReady, setAuthReady] = useState(false)
   const [emailConfirmationLanding] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/auth/confirmed')
-  const [user, setUser] = useState<{ id: string; email?: string; role?: string; accountType?: string; created_at?: string } | null>(null)
+  const [emailConfirmationVerified, setEmailConfirmationVerified] = useState(false)
+  const [confirmationCheckComplete, setConfirmationCheckComplete] = useState(false)
+  const [user, setUser] = useState<{ id: string; email?: string; role?: string; accountType?: string; created_at?: string; emailConfirmedAt?: string } | null>(null)
   const shouldShowPushPrompt = pushPromptAudience === 'admin' ? user?.role === 'admin' : pushPromptAudience === 'agent' ? deliveryAgentApproved : user?.accountType === 'seller'
   const [authMode, setAuthMode] = useState<'signup' | 'signin' | 'reset' | 'recovery'>(() => window.location.pathname.replace(/\/+$/, '') === '/auth/reset-password' ? 'recovery' : 'signup')
   const [name, setName] = useState('')
@@ -180,6 +183,9 @@ export default function App() {
   const [accountWhatsappPhone, setAccountWhatsappPhone] = useState('')
   const [accountWhatsappBusy, setAccountWhatsappBusy] = useState(false)
   const [authNotice, setAuthNotice] = useState('')
+  const [showResendConfirmation, setShowResendConfirmation] = useState(false)
+  const [resendBusy, setResendBusy] = useState(false)
+  const [resendCooldown, setResendCooldown] = useState(0)
   const [busy, setBusy] = useState(false)
   const [form, setForm] = useState({ title: '', description: '', category: '', price_ngn: '', stock_quantity: '1' })
   // Seller access is currently free for every account. Billing can be re-enabled deliberately later.
@@ -320,13 +326,12 @@ export default function App() {
 
   useEffect(() => {
     if (!db) { setAuthReady(true); return }
-    db.auth.getSession().then(({ data }) => {
-      const u = data.session?.user
-      if (u) setUser({ id: u.id, email: u.email, created_at: u.created_at, role: typeof u.app_metadata?.role === 'string' ? u.app_metadata.role : undefined, accountType: typeof u.user_metadata?.account_type === 'string' ? u.user_metadata.account_type : undefined })
-      setAuthReady(true)
-    }).catch(() => setAuthReady(true))
+    // Subscribe before reading the session so the confirmation callback's SIGNED_IN
+    // event cannot be missed while Supabase exchanges the one-time email token.
     const { data } = db.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ? { id: session.user.id, email: session.user.email, created_at: session.user.created_at, role: typeof session.user.app_metadata?.role === 'string' ? session.user.app_metadata.role : undefined, accountType: typeof session.user.user_metadata?.account_type === 'string' ? session.user.user_metadata.account_type : undefined } : null)
+      const authUser = session?.user
+      setUser(authUser ? { id: authUser.id, email: authUser.email, created_at: authUser.created_at, emailConfirmedAt: authUser.email_confirmed_at ?? undefined, role: typeof authUser.app_metadata?.role === 'string' ? authUser.app_metadata.role : undefined, accountType: typeof authUser.user_metadata?.account_type === 'string' ? authUser.user_metadata.account_type : undefined } : null)
+      if (emailConfirmationLanding && event === 'SIGNED_IN' && !!authUser?.email_confirmed_at) setEmailConfirmationVerified(true)
       if (event === 'PASSWORD_RECOVERY') {
         setAuthMode('recovery')
         setPassword('')
@@ -335,8 +340,20 @@ export default function App() {
       }
       setAuthReady(true)
     })
+    db.auth.getSession().then(({ data: sessionData }) => {
+      const authUser = sessionData.session?.user
+      if (authUser) setUser({ id: authUser.id, email: authUser.email, created_at: authUser.created_at, emailConfirmedAt: authUser.email_confirmed_at ?? undefined, role: typeof authUser.app_metadata?.role === 'string' ? authUser.app_metadata.role : undefined, accountType: typeof authUser.user_metadata?.account_type === 'string' ? authUser.user_metadata.account_type : undefined })
+      setAuthReady(true)
+      if (emailConfirmationLanding) setConfirmationCheckComplete(true)
+    }).catch(() => { setAuthReady(true); if (emailConfirmationLanding) setConfirmationCheckComplete(true) })
     return () => data.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+    const timer = window.setTimeout(() => setResendCooldown(value => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendCooldown])
   useEffect(() => {
     if (!db || !user || !settingsOpen) return
     let cancelled = false
@@ -459,6 +476,7 @@ export default function App() {
 
   useEffect(() => {
     if (!authReady || !isAdminAppRoute()) return
+    if (emailConfirmationLanding) { setAdminOpen(false); return }
     if (!user) {
       setAuthMode('signin')
       setAuthOpen(true)
@@ -472,7 +490,7 @@ export default function App() {
       return
     }
     setAdminOpen(true)
-  }, [authReady, user?.id, user?.role])
+  }, [authReady, user?.id, user?.role, emailConfirmationLanding])
 
   useEffect(() => {
     const handleAdminHistory = () => {
@@ -635,6 +653,31 @@ export default function App() {
     } catch { /* Analytics must never interrupt marketplace browsing. */ }
   }
 
+  async function resendSignupConfirmation(targetEmail = email) {
+    const normalizedEmail = targetEmail.trim().toLowerCase()
+    if (!db) { setAuthNotice('Account services are unavailable. Please try again shortly.'); return }
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setAuthNotice('Enter the email address you used to create your account.')
+      return
+    }
+    if (resendCooldown > 0 || resendBusy) return
+    setResendBusy(true)
+    setAuthNotice('')
+    try {
+      const { error } = await db.auth.resend({ type: 'signup', email: normalizedEmail, options: { emailRedirectTo: authCallbackUrl('/auth/confirmed') } })
+      if (error) throw error
+      setEmail(normalizedEmail)
+      setResendCooldown(60)
+      setAuthNotice(`A fresh confirmation link has been sent to ${normalizedEmail}. Check your inbox and spam folder.`)
+      setShowResendConfirmation(false)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'We could not send another confirmation email. Please try again later.'
+      setAuthNotice(message)
+    } finally {
+      setResendBusy(false)
+    }
+  }
+
   async function authSubmit(e: FormEvent) {
     e.preventDefault()
     if (!db) { setToast('Supabase is not configured yet.'); return }
@@ -645,7 +688,7 @@ export default function App() {
     setBusy(true)
     try {
       if (authMode === 'signup') {
-        const { data, error } = await db.auth.signUp({ email, password, options: { data: { display_name: name.trim(), account_type: accountType, whatsapp_phone: whatsappPhone.trim(), whatsapp_opt_in: whatsappOptIn, whatsapp_opt_in_at: new Date().toISOString() }, emailRedirectTo: (isErrandAppRoute() ? 'https://errand.tradrr.store' : 'https://www.tradrr.store') + '/auth/confirmed' } })
+        const { data, error } = await db.auth.signUp({ email, password, options: { data: { display_name: name.trim(), account_type: accountType, whatsapp_phone: whatsappPhone.trim(), whatsapp_opt_in: whatsappOptIn, whatsapp_opt_in_at: new Date().toISOString() }, emailRedirectTo: authCallbackUrl('/auth/confirmed') } })
         if (error) throw error
         if (data.session) {
           setAuthOpen(false)
@@ -654,26 +697,34 @@ export default function App() {
         } else {
           setAuthOpen(false)
           setPassword('')
-          setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'Confirm your email first.', message: isErrandAppRoute() ? `We sent a confirmation link to ${email}. Open that email and tap the link. After confirmation, you’ll return to Errand and can sign in to continue your agent application. Check Spam or Promotions if it is missing.` : `We sent a confirmation link to ${email}. Open that email and tap the link to verify your account. Check Spam or Promotions if it is missing.`, detail: email, primaryLabel: isErrandAppRoute() ? 'Return to Errand' : 'Return to tradR', secondaryLabel: 'Close', action: 'dismiss' })
+          setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'Confirm your email first.', message: isErrandAppRoute() ? `We sent a confirmation link to ${email}. Open that email and tap the link. After confirmation, you’ll return to Errand and can sign in to continue your agent application. Check Spam or Promotions if it is missing.` : `We sent a confirmation link to ${email}. Open that email and tap the link to verify your account. Check Spam or Promotions if it is missing.`, detail: email, primaryLabel: isAdminAppRoute() ? 'Return to Admin' : isErrandAppRoute() ? 'Return to Errand' : 'Return to tradR', secondaryLabel: 'Close', action: 'dismiss', canResendConfirmation: true })
         }
       } else if (authMode === 'reset') {
-        const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: (isErrandAppRoute() ? 'https://errand.tradrr.store' : 'https://www.tradrr.store') + '/auth/reset-password' })
+        const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: authCallbackUrl('/auth/reset-password') })
         if (error) throw error
         setAuthOpen(false)
-        setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'Password reset link sent.', message: 'If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.', primaryLabel: 'Back to tradR', action: 'dismiss' })
+        setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'Password reset link sent.', message: `If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder. It will return you to ${isAdminAppRoute() ? 'Admin' : isErrandAppRoute() ? 'Errand' : 'tradR'}.`, primaryLabel: isAdminAppRoute() ? 'Back to Admin' : isErrandAppRoute() ? 'Back to Errand' : 'Back to tradR', action: 'dismiss' })
       } else if (authMode === 'recovery') {
         const { error } = await db.auth.updateUser({ password })
         if (error) throw error
         setAuthOpen(false)
         setPassword('')
-        setConfirmation({ kind: 'success', eyebrow: 'PASSWORD UPDATED', title: 'You’re back in control.', message: 'Your password has been updated. You can now sign in to tradR with your new password.', primaryLabel: 'Continue to tradR', action: 'dismiss' })
+        setConfirmation({ kind: 'success', eyebrow: 'PASSWORD UPDATED', title: 'You’re back in control.', message: `Your password has been updated. You can now sign in to ${isAdminAppRoute() ? 'Admin' : isErrandAppRoute() ? 'Errand' : 'tradR'} with your new password.`, primaryLabel: isAdminAppRoute() ? 'Continue to Admin' : isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR', action: 'dismiss' })
       } else {
         const { error } = await db.auth.signInWithPassword({ email, password })
         if (error) throw error
         setAuthOpen(false)
         setConfirmation({ kind: 'success', eyebrow: 'SIGNED IN', title: 'Welcome back.', message: isErrandAppRoute() ? 'You’re signed in. Your Errand portal is ready, so you can continue your application or check your agent status.' : 'You’re signed in and ready to continue where you left off.', primaryLabel: isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR', action: 'dismiss' })
       }
-    } catch (err) { setAuthNotice(err instanceof Error ? err.message : 'Could not complete authentication. Please try again.') } finally { setBusy(false) }
+    } catch (err) {
+      const errorCode = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : ''
+      if (authMode === 'signin' && errorCode === 'email_not_confirmed') {
+        setShowResendConfirmation(true)
+        setAuthNotice('This email address has not been confirmed yet. Resend the confirmation link to finish setting up your account.')
+      } else {
+        setAuthNotice(err instanceof Error ? err.message : 'Could not complete authentication. Please try again.')
+      }
+    } finally { setBusy(false) }
   }
 
   async function saveWhatsappPreferences() {
@@ -1075,7 +1126,7 @@ export default function App() {
       setToast(successMessage)
     } catch { setToast('Could not copy the link on this browser. You can copy it from the address bar instead.') }
   }
-  const closeModal = () => { setAuthOpen(false); setSettingsOpen(false); setListingOpen(false); setVendorOnboardingOpen(false); setSelected(null); setEditingListingId(null); setExistingListingImages([]); setListingFiles([]) }
+  const closeModal = () => { setAuthOpen(false); setAuthNotice(''); setShowResendConfirmation(false); setSettingsOpen(false); setListingOpen(false); setVendorOnboardingOpen(false); setSelected(null); setEditingListingId(null); setExistingListingImages([]); setListingFiles([]) }
   async function signOut() {
     if (!db) { setUser(null); setSettingsOpen(false); setToast('Signed out.'); return }
     const { error } = await db.auth.signOut()
@@ -1238,7 +1289,8 @@ export default function App() {
 
     {settingsOpen && <div className="modal-backdrop settings-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false) }}><section className="form-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-heading"><button className="modal-close modal-back-button" onClick={() => setSettingsOpen(false)} aria-label="Back from settings"><Icon name="arrow"/></button><span className="eyebrow">YOUR ACCOUNT</span><h2 id="settings-heading">Settings.</h2><p>Manage how tradR looks and keep your account secure.</p><div className="settings-section"><span className="settings-section-label">APPEARANCE</span><div className="settings-row"><span className="settings-row-icon">{darkMode ? '☾' : '☀'}</span><span className="settings-row-copy"><b>Dark mode</b><small>{darkMode ? 'A darker look, easier on the eyes.' : 'Use the light tradR look.'}</small></span><button type="button" className={darkMode ? 'theme-switch is-on' : 'theme-switch'} role="switch" aria-checked={darkMode} aria-label="Toggle dark mode" onClick={() => setDarkMode(value => !value)}><span/></button></div></div><div className="settings-section"><span className="settings-section-label">ACCOUNT & SECURITY</span>{user ? <><div className="settings-account"><span className="settings-avatar">{(user.email?.[0] ?? 'U').toUpperCase()}</span><span><b>{user.email}</b><small>Signed in to tradR</small></span></div><div className="settings-whatsapp-preferences"><b>WhatsApp notifications</b><small>Add or update the number where you want to receive automated tradR. messages.</small><label>WhatsApp number<input type="tel" value={accountWhatsappPhone} onChange={e => setAccountWhatsappPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="08012345678"/></label><small className="settings-whatsapp-disclosure">Continued use of tradR. constitutes your agreement to receive automated WhatsApp messages relating to your account, orders, deliveries and important marketplace updates. Please keep your WhatsApp number up to date.</small><button type="button" className="modal-primary" disabled={accountWhatsappBusy} onClick={() => void saveWhatsappPreferences()}>{accountWhatsappBusy ? 'Saving…' : 'Save WhatsApp number'} <Icon name="check"/></button></div><button type="button" className="settings-action" onClick={() => { setSettingsOpen(false); setEmail(user.email ?? ''); setAuthMode('reset'); setAuthNotice('We’ll send a secure password-reset link to your email address.'); setAuthOpen(true) }}><span><b>Reset password</b><small>Get a secure password-reset link by email.</small></span><Icon name="arrow" size={17}/></button><button type="button" className="settings-action" onClick={() => { setSettingsOpen(false); setBuyerOrdersOpen(true) }}><span><b>My orders</b><small>Track purchases and order updates.</small></span><Icon name="arrow" size={17}/></button><button type="button" className="settings-action" onClick={() => { window.location.href = 'https://errand.tradrr.store/' }}><span><b>Errand agent app</b><small>Open your separate delivery-agent application and dashboard.</small></span><Icon name="arrow" size={17}/></button><button type="button" className="settings-signout" onClick={() => void signOut()}><Icon name="user" size={17}/> Sign out of tradR</button></> : <><div className="settings-account"><span className="settings-avatar"><Icon name="user" size={20}/></span><span><b>You’re browsing as a guest</b><small>Sign in to manage your shop and account.</small></span></div><button type="button" className="modal-primary" onClick={() => { setSettingsOpen(false); setAuthMode('signin'); setAuthOpen(true) }}>Log in to your account <Icon name="arrow"/></button></>}</div><div className="settings-section"><span className="settings-section-label">HELP</span><button type="button" className="settings-action" onClick={() => setToast('For account or safety help, contact tradR support at support@tradrr.store.')}><span><b>Help & support</b><small>Account, safety and marketplace assistance.</small></span><Icon name="arrow" size={17}/></button><p className="settings-version">tradR · Campus marketplace · Version 1.0</p></div></section></div>}
 
-    {authOpen && <div className="modal-backdrop auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) closeModal() }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="auth-heading"><button className="modal-close modal-back-button" onClick={closeModal} aria-label="Go back"><Icon name="arrow"/></button><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">{authMode === 'reset' ? 'ACCOUNT RECOVERY' : authMode === 'recovery' ? 'SECURE YOUR ACCOUNT' : 'COME ON IN'}</span><h2 id="auth-heading">{authMode === 'signup' ? 'Your people are here.' : authMode === 'signin' ? 'Good to have you back.' : authMode === 'reset' ? 'Forgot your password?' : 'Choose a new password.'}</h2><p>{authMode === 'signup' ? 'Make an account and get closer to the good stuff. tradR will ask your browser to allow important order, delivery and account notifications.' : authMode === 'signin' ? 'Sign in to pick up where you left off. tradR will ask your browser to allow important order, delivery and account notifications.' : authMode === 'reset' ? 'We’ll email you a secure link to reset your password.' : 'Use a new password with at least 8 characters.'}</p>{authNotice && <div className="auth-notice" role="status">{authNotice}</div>}<form onSubmit={authSubmit}>{authMode === 'signup' && <label>I'm here to<select value={accountType} onChange={e => setAccountType(e.target.value as 'buyer' | 'seller')}><option value="buyer">Buy and explore</option><option value="seller">Sell on tradR</option></select></label>}{authMode === 'signup' && <label>Your name<input value={name} onChange={e => setName(e.target.value)} required minLength={2} placeholder="What should we call you?"/></label>}{authMode === 'signup' && <><label>WhatsApp number<input type="tel" value={whatsappPhone} onChange={e => setWhatsappPhone(e.target.value)} required inputMode="tel" autoComplete="tel" placeholder="08012345678"/><small className="field-hint">Use the number you want tradR. updates sent to. Nigerian numbers are accepted.</small></label><small className="field-hint auth-whatsapp-disclosure">By continuing and creating your account, you agree to receive automated WhatsApp messages from tradR. about your account, orders and important marketplace updates. You can opt out at any time.</small></>}<label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" autoComplete="email"/></label>{authMode !== 'reset' && <label>{authMode === 'recovery' ? 'New password' : 'Password'}<input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={authMode === 'signup' || authMode === 'recovery' ? 'new-password' : 'current-password'}/></label>}<button className="modal-primary" disabled={busy}>{busy ? 'One sec…' : authMode === 'signup' ? 'Create my account' : authMode === 'signin' ? 'Log in' : authMode === 'reset' ? 'Send reset link' : 'Update password'} <Icon name="arrow"/></button></form>{authMode !== 'recovery' && <div className="modal-switch">{authMode === 'signup' ? 'Already part of the crew?' : authMode === 'signin' ? 'New around here?' : 'Remembered your password?'} <button onClick={() => { setAuthMode(authMode === 'signup' || authMode === 'reset' ? 'signin' : 'signup'); setAuthNotice(''); setPassword('') }}>{authMode === 'signup' ? 'Log in' : authMode === 'signin' ? 'Create an account' : 'Log in'}</button></div>}{authMode === 'signin' && <div className="modal-switch"><button onClick={() => { setAuthMode('reset'); setAuthNotice(''); setPassword('') }}>Forgot password?</button></div>}<small className="form-footnote">Use tradR responsibly and treat fellow students with respect.</small></section></div>}
+    {authOpen && <div className="modal-backdrop auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) closeModal() }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="auth-heading"><button className="modal-close modal-back-button" onClick={closeModal} aria-label="Go back"><Icon name="arrow"/></button><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">{authMode === 'reset' ? 'ACCOUNT RECOVERY' : authMode === 'recovery' ? 'SECURE YOUR ACCOUNT' : 'COME ON IN'}</span><h2 id="auth-heading">{authMode === 'signup' ? 'Your people are here.' : authMode === 'signin' ? 'Good to have you back.' : authMode === 'reset' ? 'Forgot your password?' : 'Choose a new password.'}</h2><p>{authMode === 'signup' ? 'Make an account and get closer to the good stuff. tradR will ask your browser to allow important order, delivery and account notifications.' : authMode === 'signin' ? 'Sign in to pick up where you left off. tradR will ask your browser to allow important order, delivery and account notifications.' : authMode === 'reset' ? 'We’ll email you a secure link to reset your password.' : 'Use a new password with at least 8 characters.'}</p>{authNotice && <div className="auth-notice" role="status">{authNotice}</div>}<form onSubmit={authSubmit}>{authMode === 'signup' && <label>I'm here to<select value={accountType} onChange={e => setAccountType(e.target.value as 'buyer' | 'seller')}><option value="buyer">Buy and explore</option><option value="seller">Sell on tradR</option></select></label>}{authMode === 'signup' && <label>Your name<input value={name} onChange={e => setName(e.target.value)} required minLength={2} placeholder="What should we call you?"/></label>}{authMode === 'signup' && <><label>WhatsApp number<input type="tel" value={whatsappPhone} onChange={e => setWhatsappPhone(e.target.value)} required inputMode="tel" autoComplete="tel" placeholder="08012345678"/><small className="field-hint">Use the number you want tradR. updates sent to. Nigerian numbers are accepted.</small></label><small className="field-hint auth-whatsapp-disclosure">By continuing and creating your account, you agree to receive automated WhatsApp messages from tradR. about your account, orders and important marketplace updates. You can opt out at any time.</small></>}<label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" autoComplete="email"/></label>{authMode !== 'reset' && <label>{authMode === 'recovery' ? 'New password' : 'Password'}<input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters" autoComplete={authMode === 'signup' || authMode === 'recovery' ? 'new-password' : 'current-password'}/></label>}<button className="modal-primary" disabled={busy}>{busy ? 'One sec…' : authMode === 'signup' ? 'Create my account' : authMode === 'signin' ? 'Log in' : authMode === 'reset' ? 'Send reset link' : 'Update password'} <Icon name="arrow"/></button></form>{authMode !== 'recovery' && <div className="modal-switch">{authMode === 'signup' ? 'Already part of the crew?' : authMode === 'signin' ? 'New around here?' : 'Remembered your password?'} <button onClick={() => { setAuthMode(authMode === 'signup' || authMode === 'reset' ? 'signin' : 'signup'); setAuthNotice(''); setShowResendConfirmation(false); setPassword('') }}>{authMode === 'signup' ? 'Log in' : authMode === 'signin' ? 'Create an account' : 'Log in'}</button></div>}{authMode === 'signin' && <div className="modal-switch"><button onClick={() => { setAuthMode('reset'); setAuthNotice(''); setShowResendConfirmation(false); setPassword('') }}>Forgot password?</button></div>}
+      {authMode === 'signin' && showResendConfirmation && <button type="button" className="confirmation-secondary" disabled={resendBusy || resendCooldown > 0} onClick={() => void resendSignupConfirmation(email)}>{resendBusy ? 'Sending confirmation link…' : resendCooldown > 0 ? `Resend available in ${resendCooldown}s` : 'Resend confirmation email'}</button>}<small className="form-footnote">Use tradR responsibly and treat fellow students with respect.</small></section></div>}
 
     {vendorOnboardingOpen && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setVendorOnboardingOpen(false) }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="vendor-heading"><button className="modal-close modal-back-button" onClick={closeModal} aria-label="Go back"><Icon name="arrow"/></button><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">YOUR LITTLE CORNER OF LCU</span><h2 id="vendor-heading">Set up your shop.</h2><p>Set up your campus shop and start accepting orders directly through tradR.</p><div className="seller-onboarding-note"><b>Before your shop goes live</b><span>1. Add your shop name and details.</span><span>2. Verify the bank account where you want seller earnings paid.</span><span>3. Complete setup, then start listing products.</span><strong>Listings remain subject to tradR. marketplace rules and moderation.</strong></div>{db && <SellerPaymentDetails db={db} required onVerified={() => setPayoutVerified(true)} />}<form onSubmit={createVendor}><label>Shop or service name<input value={shopName} onChange={e => setShopName(e.target.value)} required minLength={2} maxLength={100} placeholder="e.g. Tomi Hair Studio"/></label><label>Short bio (optional)<textarea value={shopBio} onChange={e => setShopBio(e.target.value)} maxLength={600} rows={3} placeholder="What do you sell or help people with?"/></label><label>Shop picture or logo (optional)<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e => { const files = Array.from(e.target.files ?? []); if (validateImageFiles(files, 1, 'shop logo')) setLogoFile(files[0] ?? null); e.currentTarget.value = '' }}/><small className="field-hint">JPG, PNG, WEBP or AVIF. Maximum 5 MB.</small>{logoPreviewUrl && <img className="upload-logo-preview" src={logoPreviewUrl} alt="Shop logo preview"/>}</label><button className="modal-primary" disabled={busy || !payoutVerified}>{busy ? 'Setting up…' : !payoutVerified ? 'Verify bank details to continue' : 'Create my shop'} <Icon name="arrow"/></button></form><small className="form-footnote">Your shop is created immediately. Listings may be removed by tradR. if they violate marketplace rules.</small></section></div>}
 
@@ -1251,12 +1303,12 @@ export default function App() {
 
     {emailConfirmationLanding && <div className="confirmation-page" role="status" aria-labelledby="email-confirmation-title">
       <div className="confirmation-brand"><span className="brand-mark">t<span>.</span></span><span className="brand-word">tradR<span>.</span></span></div>
-      <div className={`confirmation-icon ${!authReady ? 'checking' : user ? 'success' : 'error'}`}>{!authReady ? <span className="confirmation-spinner"/> : user ? <Icon name="check" size={30}/> : <Icon name="close" size={28}/>}</div>
-      <span className="eyebrow">{!authReady ? 'VERIFYING EMAIL' : user ? 'EMAIL CONFIRMED' : 'CONFIRMATION NOT COMPLETED'}</span>
-      <h1 id="email-confirmation-title">{!authReady ? 'Checking your confirmation.' : user ? 'You’re verified!' : 'This link could not sign you in.'}</h1>
-      <p>{!authReady ? 'Please wait while we securely verify the link with your account.' : user ? (isErrandAppRoute() ? 'Your email address has been confirmed. Your Errand account is ready.' : 'Your email address has been confirmed and your tradR account is ready.') : 'The confirmation link may have expired, already been used, or failed to complete. Return to the app and request a fresh confirmation email if needed.'}</p>
-      <div className="confirmation-detail"><span>WHAT’S NEXT?</span><strong>{!authReady ? 'Keep this page open while verification finishes.' : user ? (isErrandAppRoute() ? 'Continue to Errand to complete your delivery-agent application.' : 'Continue to tradR and explore your campus marketplace.') : (isErrandAppRoute() ? 'Return to Errand and sign in or create your account again to request a new link.' : 'Return to tradR and sign in or create your account again to request a new link.')}</strong></div>
-      <a className="modal-primary" href={isErrandAppRoute() ? 'https://errand.tradrr.store/' : 'https://tradrr.store/'}>{isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR'} <Icon name="arrow"/></a>
+      <div className={`confirmation-icon ${!authReady || !confirmationCheckComplete ? 'checking' : emailConfirmationVerified ? 'success' : 'error'}`}>{!authReady || !confirmationCheckComplete ? <span className="confirmation-spinner"/> : emailConfirmationVerified ? <Icon name="check" size={30}/> : <Icon name="close" size={28}/>}</div>
+      <span className="eyebrow">{!authReady || !confirmationCheckComplete ? 'VERIFYING EMAIL' : emailConfirmationVerified ? 'EMAIL CONFIRMED' : 'CONFIRMATION NOT COMPLETED'}</span>
+      <h1 id="email-confirmation-title">{!authReady || !confirmationCheckComplete ? 'Checking your confirmation.' : emailConfirmationVerified ? 'You’re verified!' : 'This link could not be verified.'}</h1>
+      <p>{!authReady || !confirmationCheckComplete ? 'Please wait while we securely verify the link with your account.' : emailConfirmationVerified ? (isErrandAppRoute() ? 'Your email address has been confirmed. Your Errand account is ready.' : isAdminAppRoute() ? 'Your email address has been confirmed. You can now continue to Admin.' : 'Your email address has been confirmed and your tradR account is ready.') : 'The confirmation link may have expired, already been used, or failed to complete. Enter your account email below and we’ll send a fresh link.'}</p>
+      <div className="confirmation-detail"><span>WHAT’S NEXT?</span><strong>{!authReady || !confirmationCheckComplete ? 'Keep this page open while verification finishes.' : emailConfirmationVerified ? (isErrandAppRoute() ? 'Continue to Errand to complete your delivery-agent application.' : isAdminAppRoute() ? 'Continue to the Admin workspace.' : 'Continue to tradR and explore your campus marketplace.') : 'Use the email address you registered with. The new link will return you to this app.'}</strong></div>
+      {!confirmationCheckComplete ? <button type="button" className="modal-primary" disabled>Verifying email… <span className="confirmation-spinner small"/></button> : emailConfirmationVerified ? <a className="modal-primary" href={isAdminAppRoute() ? 'https://admin.tradrr.store/' : isErrandAppRoute() ? 'https://errand.tradrr.store/' : 'https://tradrr.store/'}>{isAdminAppRoute() ? 'Continue to Admin' : isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR'} <Icon name="arrow"/></a> : <div className="confirmation-resend"><label htmlFor="confirmation-email">Account email address</label><input id="confirmation-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)}/><button type="button" className="modal-primary" disabled={resendBusy || resendCooldown > 0} onClick={() => void resendSignupConfirmation(email)}>{resendBusy ? 'Sending fresh link…' : resendCooldown > 0 ? `Try again in ${resendCooldown}s` : 'Send a fresh confirmation link'} <Icon name="arrow"/></button>{authNotice && <small role="status">{authNotice}</small>}</div>}
     </div>}
 
     {paymentReturn && !authOpen && <div className="confirmation-page" role="dialog" aria-modal="true" aria-labelledby="payment-confirmation-title">
@@ -1285,6 +1337,8 @@ export default function App() {
       <div className="confirmation-actions">
         <button className="modal-primary" onClick={() => { setConfirmation(null); if (confirmation.action === 'shop') void openDashboard() }}>{confirmation.primaryLabel} <Icon name="arrow"/></button>
         <button className="confirmation-secondary" onClick={() => setConfirmation(null)}>{confirmation.secondaryLabel || 'Back to marketplace'}</button>
+        {confirmation.canResendConfirmation && authNotice && <div className="auth-notice" role="status">{authNotice}</div>}
+        {confirmation.canResendConfirmation && <button className="confirmation-secondary" disabled={resendBusy || resendCooldown > 0} onClick={() => void resendSignupConfirmation(confirmation.detail || email)}>{resendBusy ? 'Sending confirmation link…' : resendCooldown > 0 ? `Resend available in ${resendCooldown}s` : 'Resend confirmation email'}</button>}
       </div>
       <small className="form-footnote">Keep your account details safe and contact tradR support if something does not look right.</small>
     </div>}
