@@ -1988,6 +1988,12 @@ h1, h2, h3, h4, .section-heading, .marketplace-heading h2 { font-family: var(--t
   .figcraft-campus-banner { min-height: 122px; margin: 15px 0 18px; padding: 17px; border-radius: 16px; }
   .figcraft-campus-symbol { flex-basis: 76px; width: 76px; height: 76px; border-radius: 15px; }
   .figcraft-campus-symbol span { width: 50px; height: 50px; font-size: 29px; }
+  .mobile-home-sell-cta{width:100%;display:flex;align-items:center;gap:11px;margin:0 0 17px;padding:12px 13px;border:1px solid rgba(16,42,67,.12);border-radius:14px;background:linear-gradient(110deg,#f1f6e6,#fff);color:var(--navy);text-align:left;box-shadow:0 5px 16px rgba(16,42,67,.045)}
+  .mobile-home-sell-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:11px;background:var(--lime);color:var(--navy)}
+  .mobile-home-sell-cta>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+  .mobile-home-sell-cta b{font-size:11px;font-weight:850}
+  .mobile-home-sell-cta small{font-size:9px;line-height:1.4;color:#718078}
+  .mobile-home-sell-cta>svg{color:#78943e;flex:0 0 auto}
   .mobile-home-categories { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; padding: 2px 1px 9px; }
   .mobile-home-categories::-webkit-scrollbar { display: none; }
   .mobile-home-category { min-height: 38px; flex: 0 0 auto; gap: 7px; padding: 7px 11px; border-radius: 999px; }

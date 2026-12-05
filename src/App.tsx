@@ -1011,13 +1011,18 @@ export default function App() {
   }
 
   async function requireShopBeforeListing() {
-    if (!db || !user) { setAuthMode('signup'); setAuthOpen(true); return }
+    if (!db || !user) { setAccountType('seller'); setAuthMode('signup'); setAuthOpen(true); return }
     try {
       const { data: vendor, error } = await db.from('vendors').select('id').eq('profile_id', user.id).maybeSingle()
       if (error) throw error
-      if (!vendor) { setVendorOnboardingOpen(true); setToast('Create your shop first. You can list products after your shop is set up.'); return }
+      if (!vendor) { setVendorOnboardingOpen(true); setToast('Set up your seller account to start listing on tradR.'); return }
+      if (user.accountType !== 'seller') {
+        const { error: accountTypeError } = await db.auth.updateUser({ data: { account_type: 'seller' } })
+        if (accountTypeError) throw accountTypeError
+        setUser(current => current ? { ...current, accountType: 'seller' } : current)
+      }
       openNewListing()
-    } catch (err) { setToast(err instanceof Error ? err.message : 'Could not check your shop. Please try again.') }
+    } catch (err) { setToast(err instanceof Error ? err.message : 'Could not open your seller space. Please try again.') }
   }
 
   async function beginEditListing(item: { id: string; title: string; description: string; category: string; price_ngn: number; stock_quantity: number | null; image_urls: string[] }) {
@@ -1084,8 +1089,11 @@ export default function App() {
       }
       const uploadedLogo = logoFile ? await uploadPublicImage(logoFile, 'shop-logo') : null
       uploadedLogoPath = uploadedLogo?.path ?? ''
+      const { error: accountTypeError } = await db.auth.updateUser({ data: { account_type: 'seller' } })
+      if (accountTypeError) throw accountTypeError
       const { error } = await db.from('vendors').insert({ profile_id: user.id, shop_name: shopName.trim(), bio: shopBio.trim(), logo_url: uploadedLogo?.url ?? null })
       if (error) throw error
+      setUser(current => current ? { ...current, accountType: 'seller' } : current)
       setVendorOnboardingOpen(false)
       setLogoFile(null)
       setConfirmation({ kind: 'info', eyebrow: 'SHOP CREATED', title: 'Your shop is ready.', message: 'Your shop is now live on tradR. You can start adding products immediately. Listings are visible to buyers as soon as you publish them. Our moderation team can remove listings that break marketplace rules.', primaryLabel: 'Open My shop', action: 'shop' })
@@ -1171,6 +1179,7 @@ export default function App() {
           <button type="button" className="mobile-home-filter-button" onClick={() => setSearchOpen(true)} aria-label="Open search filters"><Icon name="sliders" size={19}/></button>
         </div>
         <div className="figcraft-campus-banner"><div><span>MADE FOR CAMPUS</span><h2>Your campus.<br/>Your marketplace.</h2><small>Find it. Buy it. Get it.</small></div><div className="figcraft-campus-symbol" aria-hidden="true"><span>✦</span></div></div>
+        <button type="button" className="mobile-home-sell-cta" onClick={() => void requireShopBeforeListing()}><span className="mobile-home-sell-icon"><Icon name="plus" size={18}/></span><span><b>Got something to sell?</b><small>Open your tradR. shop and reach LCU buyers</small></span><Icon name="arrow" size={17}/></button>
         <div className="mobile-home-categories" role="group" aria-label="Browse categories. Swipe horizontally to see more.">
           {categories.map(([label, icon]) => <button type="button" key={label} className={category === label ? 'mobile-home-category active' : 'mobile-home-category'} aria-pressed={category === label} onClick={() => { setCategory(label); setSavedOnly(false); setMobileTab('explore'); document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><span><Icon name={icon} size={19}/></span><small>{label}</small></button>)}
         </div>
