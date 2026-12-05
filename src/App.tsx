@@ -186,6 +186,14 @@ export default function App() {
   const shopAccessActive = true
 
   useEffect(() => {
+    // Keep the legacy /errand entry point on the dedicated origin before auth
+    // starts, because browser sessions are scoped to each origin.
+    if (window.location.hostname.toLowerCase() !== 'errand.tradrr.store' && currentAppPath() === '/errand') {
+      window.location.replace('https://errand.tradrr.store/')
+    }
+  }, [])
+
+  useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search), 250)
     return () => window.clearTimeout(timer)
   }, [search])
@@ -444,8 +452,10 @@ export default function App() {
   useEffect(() => {
     if (!authReady || !isErrandAppRoute()) return
     setDeliveryAgentOpen(true)
-    if (!user) { setAuthMode('signin'); setAuthOpen(true) }
-  }, [authReady, user?.id])
+    // The email callback has its own full-page state. Do not cover it with the
+    // automatic Errand sign-in modal before the confirmation result is shown.
+    if (!user && !emailConfirmationLanding) { setAuthMode('signin'); setAuthOpen(true) }
+  }, [authReady, user?.id, emailConfirmationLanding])
 
   useEffect(() => {
     if (!authReady || !isAdminAppRoute()) return
@@ -644,7 +654,7 @@ export default function App() {
         } else {
           setAuthOpen(false)
           setPassword('')
-          setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'One last step.', message: isErrandAppRoute() ? 'Your signup was received. Confirm your email using the link we sent. You’ll return to Errand, where you can sign in and continue your application.' : 'Your signup was received. Open the confirmation email we sent you, then come back and log in. If it does not arrive, check your spam folder.', primaryLabel: isErrandAppRoute() ? 'Back to Errand' : 'Back to tradR', action: 'dismiss' })
+          setConfirmation({ kind: 'info', eyebrow: 'CHECK YOUR INBOX', title: 'Confirm your email first.', message: isErrandAppRoute() ? `We sent a confirmation link to ${email}. Open that email and tap the link. After confirmation, you’ll return to Errand and can sign in to continue your agent application. Check Spam or Promotions if it is missing.` : `We sent a confirmation link to ${email}. Open that email and tap the link to verify your account. Check Spam or Promotions if it is missing.`, detail: email, primaryLabel: isErrandAppRoute() ? 'Return to Errand' : 'Return to tradR', secondaryLabel: 'Close', action: 'dismiss' })
         }
       } else if (authMode === 'reset') {
         const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: (isErrandAppRoute() ? 'https://errand.tradrr.store' : 'https://www.tradrr.store') + '/auth/reset-password' })
@@ -1241,11 +1251,11 @@ export default function App() {
 
     {emailConfirmationLanding && <div className="confirmation-page" role="status" aria-labelledby="email-confirmation-title">
       <div className="confirmation-brand"><span className="brand-mark">t<span>.</span></span><span className="brand-word">tradR<span>.</span></span></div>
-      <div className="confirmation-icon success"><Icon name="check" size={30}/></div>
-      <span className="eyebrow">EMAIL CONFIRMED</span>
-      <h1 id="email-confirmation-title">You’re verified!</h1>
-      <p>{isErrandAppRoute() ? 'Your email address has been confirmed. Your Errand account is ready.' : 'Your email address has been confirmed and your tradR account is ready.'}</p>
-      <div className="confirmation-detail"><span>WHAT’S NEXT?</span><strong>{isErrandAppRoute() ? 'Return to the Errand portal to sign in and complete your delivery-agent application.' : 'Return to the tradR app to sign in and continue exploring your campus marketplace.'}</strong></div>
+      <div className={`confirmation-icon ${!authReady ? 'checking' : user ? 'success' : 'error'}`}>{!authReady ? <span className="confirmation-spinner"/> : user ? <Icon name="check" size={30}/> : <Icon name="close" size={28}/>}</div>
+      <span className="eyebrow">{!authReady ? 'VERIFYING EMAIL' : user ? 'EMAIL CONFIRMED' : 'CONFIRMATION NOT COMPLETED'}</span>
+      <h1 id="email-confirmation-title">{!authReady ? 'Checking your confirmation.' : user ? 'You’re verified!' : 'This link could not sign you in.'}</h1>
+      <p>{!authReady ? 'Please wait while we securely verify the link with your account.' : user ? (isErrandAppRoute() ? 'Your email address has been confirmed. Your Errand account is ready.' : 'Your email address has been confirmed and your tradR account is ready.') : 'The confirmation link may have expired, already been used, or failed to complete. Return to the app and request a fresh confirmation email if needed.'}</p>
+      <div className="confirmation-detail"><span>WHAT’S NEXT?</span><strong>{!authReady ? 'Keep this page open while verification finishes.' : user ? (isErrandAppRoute() ? 'Continue to Errand to complete your delivery-agent application.' : 'Continue to tradR and explore your campus marketplace.') : (isErrandAppRoute() ? 'Return to Errand and sign in or create your account again to request a new link.' : 'Return to tradR and sign in or create your account again to request a new link.')}</strong></div>
       <a className="modal-primary" href={isErrandAppRoute() ? 'https://errand.tradrr.store/' : 'https://tradrr.store/'}>{isErrandAppRoute() ? 'Continue to Errand' : 'Continue to tradR'} <Icon name="arrow"/></a>
     </div>}
 
