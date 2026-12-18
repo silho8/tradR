@@ -35,9 +35,9 @@ const updateSW = typeof window !== 'undefined' && 'serviceWorker' in navigator
       onRegisteredSW(_swUrl, registration) {
         if (!registration) return
         const announceWaitingUpdate = () => {
-          // Keep an explicit waiting-worker check so foreground PWAs do not
-          // silently miss a release while the app is already open.
-          if (!registration.waiting || !navigator.serviceWorker.controller) return
+          // A waiting worker is sufficient. Requiring an existing controller
+          // hides the update prompt on first-controlled visits and some PWAs.
+          if (!registration.waiting) return
           ;(window as InstallPromptWindow).__tradrPwaUpdateAvailable = true
           window.dispatchEvent(new Event('tradr-pwa-update-available'))
         }
@@ -52,7 +52,6 @@ const updateSW = typeof window !== 'undefined' && 'serviceWorker' in navigator
         })
         announceWaitingUpdate()
         checkForUpdate()
-        // A one-hour interval kept foreground PWAs on old UI for too long.
         window.setInterval(checkForUpdate, 60 * 1000)
         window.addEventListener('focus', checkForUpdate)
         window.addEventListener('pageshow', checkForUpdate)
@@ -79,7 +78,6 @@ function waitForWaitingWorker(registration: ServiceWorkerRegistration, timeoutMs
 export async function applyPwaUpdate() {
   if (!updateSW || !('serviceWorker' in navigator)) throw new Error('Service worker updates are not supported in this browser.')
 
-  // Refresh the registration first, then explicitly activate its waiting worker.
   const registration = await navigator.serviceWorker.getRegistration('/')
   if (!registration) throw new Error('This app is not registered for offline updates. Reopen it while connected to the internet.')
   await registration.update()
@@ -101,13 +99,10 @@ export async function applyPwaUpdate() {
       else finish(new Error('The update did not activate. Please try again with a stable internet connection.'))
     }, 15000)
 
-    // Listen before SKIP_WAITING so a fast activation cannot be missed.
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
     waitingWorker.postMessage({ type: 'SKIP_WAITING' })
   })
 
   ;(window as InstallPromptWindow).__tradrPwaUpdateAvailable = false
-  // A controller change normally reloads through the browser lifecycle. Force
-  // one here as a deterministic fallback so the new HTML/assets are actually used.
   window.location.reload()
 }
