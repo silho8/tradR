@@ -3303,3 +3303,21 @@ h1,h2,h3,h4 { font-family: "Manrope","DM Sans",system-ui,sans-serif; }
     white-space: nowrap;
   }
 }
+
+/* Marketplace header: exact VectorCraft-rendered tradR mark. */
+.site-header .brand-mark-image {
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  object-fit: contain;
+  border-radius: 13px;
+}
+@media (max-width: 600px) {
+  .site-header .brand-mark-image {
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+    border-radius: 11px;
+  }
+}
