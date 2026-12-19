@@ -3215,3 +3215,70 @@ h1,h2,h3,h4 { font-family: "Manrope","DM Sans",system-ui,sans-serif; }
   .cart-line>img { width: 64px; height: 64px; flex-basis: 64px; }
   .cart-modal { padding-top: 76px!important; }
 }
+
+/* Mobile fit fixes: keep the Updates control readable and give cart actions real room. */
+@media (max-width: 600px) {
+  .site-header {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 9px;
+  }
+  .site-header .brand { flex: 0 0 auto; }
+  .mobile-message-button {
+    display: grid !important;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    padding: 0;
+    place-items: center;
+  }
+  .mobile-profile-button {
+    display: flex !important;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 82px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-left: 0;
+    padding: 4px 10px 4px 5px;
+    white-space: nowrap;
+  }
+  .mobile-profile-button > span {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .mobile-profile-button small {
+    display: block;
+    line-height: 1;
+  }
+
+  .marketplace-section .listing-card .listing-bottom,
+  .public-shop-listings .listing-card .listing-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+  }
+  .marketplace-section .listing-card .listing-bottom strong,
+  .public-shop-listings .listing-card .listing-bottom strong {
+    white-space: nowrap;
+  }
+  .marketplace-section .listing-card .listing-bottom .card-cart-button,
+  .public-shop-listings .listing-card .listing-bottom .card-cart-button {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    min-height: 36px;
+    padding: 0 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 11px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
