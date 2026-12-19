@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#102a43" />
     <link rel="icon" type="image/svg+xml" href="/tradr-mark.svg" />
+    <link id="app-apple-icon" rel="apple-touch-icon" href="/tradr-icon-192.png" />
     <link id="app-manifest" rel="manifest" href="/manifest.webmanifest" />
     <title>tradR. — Campus finds, made easy</title>
     <script>
@@ -30,6 +31,8 @@
           if (theme) theme.setAttribute('content', isErrand ? '#172d22' : '#102a43');
           const icon = document.querySelector('link[rel="icon"]');
           if (icon) icon.setAttribute('href', isErrand ? '/errand-mark.svg' : '/admin-mark.svg');
+          const appleIcon = document.getElementById('app-apple-icon');
+          if (appleIcon) appleIcon.setAttribute('href', isErrand ? '/errand-apple-touch-icon.png' : '/admin-icon-192.png');
         }
       })();
       // Capture the browser install event before the app's module bundle loads.

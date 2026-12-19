@@ -25,7 +25,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: null,
-      includeAssets: ['tradr-mark.svg', 'admin-mark.svg', 'errand-mark.svg', 'admin-icon-192.png', 'admin-icon-512.png', 'errand-icon-192.png', 'errand-icon-512.png'],
+      includeAssets: ['tradr-mark.svg', 'admin-mark.svg', 'errand-mark.svg', 'admin-icon-192.png', 'admin-icon-512.png', 'errand-icon-192.png', 'errand-icon-512.png', 'errand-apple-touch-icon.png'],
       manifest: false,
       // Route-specific manifests are served from public/ and selected before the page loads.
       workbox: {
