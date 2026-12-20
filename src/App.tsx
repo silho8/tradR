@@ -106,6 +106,7 @@ export default function App() {
   const [payoutVerified, setPayoutVerified] = useState(false)
   const [payoutReminderOpen, setPayoutReminderOpen] = useState(false)
   const [payoutReminderChecked, setPayoutReminderChecked] = useState(false)
+  const [payoutReminderCheckFailed, setPayoutReminderCheckFailed] = useState(false)
   const [focusPayoutOnDashboard, setFocusPayoutOnDashboard] = useState(false)
   const [dashboardOpen, setDashboardOpen] = useState(false)
   const [buyerOrdersOpen, setBuyerOrdersOpen] = useState(false)
@@ -466,32 +467,61 @@ export default function App() {
   useEffect(() => {
     setPayoutReminderOpen(false)
     setPayoutReminderChecked(false)
-    if (!db || !authReady || !user || user.accountType !== 'seller' || isErrandRoute || isAdminRoute || emailConfirmationLanding) {
+    setPayoutReminderCheckFailed(false)
+    if (!db || !authReady || !user || isErrandRoute || isAdminRoute || emailConfirmationLanding || user.role === 'admin') {
       setPayoutReminderChecked(true)
       return
     }
     let cancelled = false
     void (async () => {
+      let vendorConfirmed = false
       try {
-        const { data: vendor, error: vendorError } = await db.from('vendors').select('id').eq('profile_id', user.id).maybeSingle()
+        // A vendor record is the source of truth for seller status. Older seller
+        // accounts may not have account_type metadata set to "seller".
+        let vendor: { id: string } | null = null
+        let vendorError: Error | null = null
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          const result = await db.from('vendors').select('id').eq('profile_id', user.id).maybeSingle()
+          vendor = result.data
+          vendorError = result.error
+          if (!vendorError) break
+          if (attempt === 0) await new Promise(resolve => window.setTimeout(resolve, 900))
+        }
         if (vendorError) throw vendorError
         if (!vendor) return
-        const { data, error } = await db.functions.invoke('seller-payout-setup', { body: { action: 'get' } })
-        if (error || data?.error) throw error || new Error(data.error)
-        const account = data?.account as { status?: string; needs_manual_reverification?: boolean; can_complete_onboarding?: boolean } | null
+        vendorConfirmed = true
+
+        let payoutData: { account?: { status?: string; needs_manual_reverification?: boolean; can_complete_onboarding?: boolean } | null; error?: string } | null = null
+        let payoutError: Error | null = null
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          const result = await db.functions.invoke('seller-payout-setup', { body: { action: 'get' } })
+          payoutData = result.data
+          payoutError = result.error ?? (result.data?.error ? new Error(result.data.error) : null)
+          if (!payoutError) break
+          if (attempt === 0) await new Promise(resolve => window.setTimeout(resolve, 1200))
+        }
+        if (payoutError) throw payoutError
+        const account = payoutData?.account
         const needsSetup = !account || account.status !== 'verified' || account.needs_manual_reverification === true || account.can_complete_onboarding === false
         if (!cancelled) {
           setPayoutVerified(!needsSetup)
+          setPayoutReminderCheckFailed(false)
           setPayoutReminderOpen(needsSetup)
         }
       } catch (error) {
         console.warn('Could not check seller payout setup:', error)
+        // Do not silently skip onboarding when the seller is known but the
+        // payout-status endpoint is temporarily unavailable.
+        if (!cancelled && vendorConfirmed) {
+          setPayoutReminderCheckFailed(true)
+          setPayoutReminderOpen(true)
+        }
       } finally {
         if (!cancelled) setPayoutReminderChecked(true)
       }
     })()
     return () => { cancelled = true }
-  }, [authReady, user?.id, user?.accountType, isErrandRoute, isAdminRoute, emailConfirmationLanding])
+  }, [authReady, user?.id, user?.role, isErrandRoute, isAdminRoute, emailConfirmationLanding])
 
   useEffect(() => {
     if (!dashboardOpen || !focusPayoutOnDashboard) return
@@ -1386,7 +1416,7 @@ export default function App() {
       <small className="form-footnote">Keep your account details safe and contact tradR support if something does not look right.</small>
     </div>}
 
-    {payoutReminderOpen && user?.accountType === 'seller' && <div className="modal-backdrop seller-payout-reminder-backdrop"><section className="form-modal seller-payout-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="seller-payout-reminder-heading"><div className="seller-payout-reminder-icon"><Icon name="banknote" size={25}/></div><span className="eyebrow">ACTION NEEDED FOR YOUR SHOP</span><h2 id="seller-payout-reminder-heading">Add your bank details.</h2><p>Your shop is on tradR, but we still need a verified bank account to send your seller earnings. Add or update your details before your next order.</p><div className="seller-payout-reminder-note"><b>It only takes a moment.</b><span>Choose your bank and enter your 10-digit account number. Paystack verifies the account name, and your details stay private.</span></div><button type="button" className="modal-primary" onClick={() => { setPayoutReminderOpen(false); setFocusPayoutOnDashboard(true); void openDashboard() }}>Add bank details</button><button type="button" className="confirmation-secondary" onClick={() => setPayoutReminderOpen(false)}>I’ll do this later</button><small className="form-footnote">Your shop and existing listings will remain unchanged. Checkout may be unavailable until payout details are verified.</small></section></div>}
+    {payoutReminderOpen && <div className="modal-backdrop seller-payout-reminder-backdrop"><section className="form-modal seller-payout-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="seller-payout-reminder-heading"><div className="seller-payout-reminder-icon"><Icon name="banknote" size={25}/></div><span className="eyebrow">{payoutReminderCheckFailed ? 'PAYOUT STATUS NEEDS CHECKING' : 'ACTION NEEDED FOR YOUR SHOP'}</span><h2 id="seller-payout-reminder-heading">{payoutReminderCheckFailed ? 'Check your payout details.' : 'Add your bank details.'}</h2><p>{payoutReminderCheckFailed ? 'We could not confirm your payout status just now. Open your seller payout settings to check your bank details. Your shop and listings are safe.' : 'Your shop is on tradR, but we still need a verified bank account to send your seller earnings. Add or update your details before your next order.'}</p>{!payoutReminderCheckFailed && <div className="seller-payout-reminder-note"><b>It only takes a moment.</b><span>Choose your bank and enter your 10-digit account number. Paystack verifies the account name, and your details stay private.</span></div>}<button type="button" className="modal-primary" onClick={() => { setPayoutReminderOpen(false); setFocusPayoutOnDashboard(true); void openDashboard() }}>Open payout settings</button><button type="button" className="confirmation-secondary" onClick={() => setPayoutReminderOpen(false)}>I’ll do this later</button><small className="form-footnote">Your shop and existing listings will remain unchanged. Checkout may be unavailable until payout details are verified.</small></section></div>}
 
     {pushPromptOpen && shouldShowPushPrompt && <div className="modal-backdrop push-onboarding-backdrop"><section className="form-modal push-onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="push-onboarding-heading"><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">{pushPromptAudience === 'admin' ? 'IMPORTANT FOR ADMINS' : pushPromptAudience === 'agent' ? 'IMPORTANT FOR DELIVERY AGENTS' : 'IMPORTANT FOR SELLERS'}</span><h2 id="push-onboarding-heading">{pushPromptAudience === 'admin' ? 'Stay ahead of marketplace activity.' : pushPromptAudience === 'agent' ? 'Never miss a delivery job.' : 'Stay on top of your shop.'}</h2><p>{pushPromptAudience === 'admin' ? 'Enable notifications for new orders, seller and agent applications, reports, withdrawal requests and important platform activity, even when the Admin app is closed.' : pushPromptAudience === 'agent' ? 'Enable notifications to hear about new delivery opportunities, job updates and important Errand account activity, even when Errand is closed.' : 'Enable notifications for new orders, payment updates, buyer messages and important shop activity, even when tradR. is closed.'}</p><div className="push-onboarding-points">{pushPromptAudience === 'admin' ? <><span>New seller and agent applications</span><span>Withdrawal and payment tasks</span><span>Reports, orders and platform alerts</span></> : pushPromptAudience === 'agent' ? <><span>New delivery opportunities</span><span>Job acceptance and pickup updates</span><span>Important Errand account alerts</span></> : <><span>New orders and payment updates</span><span>Buyer messages and delivery updates</span><span>Important shop activity</span></>}</div>{'Notification' in window && Notification.permission === 'denied' ? <><p className="push-permission-help">Notifications are currently blocked by your browser. Open your browser’s site settings for {window.location.hostname}, change Notifications to Allow, then return here.</p><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Checking…' : 'I’ve allowed notifications, check again'}</button><small className="form-footnote">You can enable notifications later if you change your mind.</small></> : <><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Connecting this device…' : 'Enable notifications'}</button><small className="form-footnote">Your browser will ask for permission. Choose Allow. You can enable notifications later if you change your mind.</small></>}<button type="button" className="confirmation-secondary" onClick={() => { setPushPromptDismissed(true); setPushPromptOpen(false) }}>Not now</button></section></div>}
 
