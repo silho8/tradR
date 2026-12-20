@@ -69,6 +69,7 @@ function Icon({ name, size = 19 }: { name: string; size?: number }) {
     orders: 'M9 4.5h-2A2.5 2.5 0 0 0 4.5 7v12A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-2M9 3h6v4H9zM8.5 12h7M8.5 16h7',
     copy: 'M8 8h12v13H8zM4 16H3V3h12v2',
     edit: 'm16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z',
+    banknote: 'M2 6h20v12H2zM6 10h.01M18 14h.01M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
     sliders: 'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     utensils: 'M3 3v7a3 3 0 0 0 6 0V3M6 3v18M16 3v8a3 3 0 0 0 6 0V3M19 11v10',
@@ -103,6 +104,9 @@ export default function App() {
   const [listingOpen, setListingOpen] = useState(false)
   const [vendorOnboardingOpen, setVendorOnboardingOpen] = useState(false)
   const [payoutVerified, setPayoutVerified] = useState(false)
+  const [payoutReminderOpen, setPayoutReminderOpen] = useState(false)
+  const [payoutReminderChecked, setPayoutReminderChecked] = useState(false)
+  const [focusPayoutOnDashboard, setFocusPayoutOnDashboard] = useState(false)
   const [dashboardOpen, setDashboardOpen] = useState(false)
   const [buyerOrdersOpen, setBuyerOrdersOpen] = useState(false)
   const [orderInboxOpen, setOrderInboxOpen] = useState(false)
@@ -459,13 +463,52 @@ export default function App() {
     return () => { cancelled = true }
   }, [authReady, user?.id])
 
+  useEffect(() => {
+    setPayoutReminderOpen(false)
+    setPayoutReminderChecked(false)
+    if (!db || !authReady || !user || user.accountType !== 'seller' || isErrandRoute || isAdminRoute || emailConfirmationLanding) {
+      setPayoutReminderChecked(true)
+      return
+    }
+    let cancelled = false
+    void (async () => {
+      try {
+        const { data: vendor, error: vendorError } = await db.from('vendors').select('id').eq('profile_id', user.id).maybeSingle()
+        if (vendorError) throw vendorError
+        if (!vendor) return
+        const { data, error } = await db.functions.invoke('seller-payout-setup', { body: { action: 'get' } })
+        if (error || data?.error) throw error || new Error(data.error)
+        const account = data?.account as { status?: string; needs_manual_reverification?: boolean; can_complete_onboarding?: boolean } | null
+        const needsSetup = !account || account.status !== 'verified' || account.needs_manual_reverification === true || account.can_complete_onboarding === false
+        if (!cancelled) {
+          setPayoutVerified(!needsSetup)
+          setPayoutReminderOpen(needsSetup)
+        }
+      } catch (error) {
+        console.warn('Could not check seller payout setup:', error)
+      } finally {
+        if (!cancelled) setPayoutReminderChecked(true)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [authReady, user?.id, user?.accountType, isErrandRoute, isAdminRoute, emailConfirmationLanding])
+
+  useEffect(() => {
+    if (!dashboardOpen || !focusPayoutOnDashboard) return
+    const timer = window.setTimeout(() => {
+      document.getElementById('seller-payout-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      setFocusPayoutOnDashboard(false)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [dashboardOpen, focusPayoutOnDashboard])
+
   useEffect(() => { setPushPromptDismissed(false) }, [user?.id, isAdminRoute, isErrandRoute])
   useEffect(() => {
-    if (!authReady || !user) { setPushPromptOpen(false); return }
+    if (!authReady || !user || !payoutReminderChecked || payoutReminderOpen) { setPushPromptOpen(false); return }
     const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && !!vapidPublicKey
     const needsPush = isAdminRoute ? user.role === 'admin' : isErrandRoute ? deliveryAgentApproved : user.accountType === 'seller'
     setPushPromptOpen(supported && needsPush && Notification.permission !== 'granted' && !pushPromptDismissed)
-  }, [authReady, user?.id, user?.role, user?.accountType, deliveryAgentApproved, isAdminRoute, isErrandRoute, pushPromptDismissed])
+  }, [authReady, user?.id, user?.role, user?.accountType, deliveryAgentApproved, isAdminRoute, isErrandRoute, pushPromptDismissed, payoutReminderChecked, payoutReminderOpen])
   useEffect(() => {
     if (!authReady || !isErrandAppRoute()) return
     setDeliveryAgentOpen(true)
@@ -1342,6 +1385,8 @@ export default function App() {
       </div>
       <small className="form-footnote">Keep your account details safe and contact tradR support if something does not look right.</small>
     </div>}
+
+    {payoutReminderOpen && user?.accountType === 'seller' && <div className="modal-backdrop seller-payout-reminder-backdrop"><section className="form-modal seller-payout-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="seller-payout-reminder-heading"><div className="seller-payout-reminder-icon"><Icon name="banknote" size={25}/></div><span className="eyebrow">ACTION NEEDED FOR YOUR SHOP</span><h2 id="seller-payout-reminder-heading">Add your bank details.</h2><p>Your shop is on tradR, but we still need a verified bank account to send your seller earnings. Add or update your details before your next order.</p><div className="seller-payout-reminder-note"><b>It only takes a moment.</b><span>Choose your bank and enter your 10-digit account number. Paystack verifies the account name, and your details stay private.</span></div><button type="button" className="modal-primary" onClick={() => { setPayoutReminderOpen(false); setFocusPayoutOnDashboard(true); void openDashboard() }}>Add bank details</button><button type="button" className="confirmation-secondary" onClick={() => setPayoutReminderOpen(false)}>I’ll do this later</button><small className="form-footnote">Your shop and existing listings will remain unchanged. Checkout may be unavailable until payout details are verified.</small></section></div>}
 
     {pushPromptOpen && shouldShowPushPrompt && <div className="modal-backdrop push-onboarding-backdrop"><section className="form-modal push-onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="push-onboarding-heading"><div className="modal-brand-mark">t<span>.</span></div><span className="eyebrow">{pushPromptAudience === 'admin' ? 'IMPORTANT FOR ADMINS' : pushPromptAudience === 'agent' ? 'IMPORTANT FOR DELIVERY AGENTS' : 'IMPORTANT FOR SELLERS'}</span><h2 id="push-onboarding-heading">{pushPromptAudience === 'admin' ? 'Stay ahead of marketplace activity.' : pushPromptAudience === 'agent' ? 'Never miss a delivery job.' : 'Stay on top of your shop.'}</h2><p>{pushPromptAudience === 'admin' ? 'Enable notifications for new orders, seller and agent applications, reports, withdrawal requests and important platform activity, even when the Admin app is closed.' : pushPromptAudience === 'agent' ? 'Enable notifications to hear about new delivery opportunities, job updates and important Errand account activity, even when Errand is closed.' : 'Enable notifications for new orders, payment updates, buyer messages and important shop activity, even when tradR. is closed.'}</p><div className="push-onboarding-points">{pushPromptAudience === 'admin' ? <><span>New seller and agent applications</span><span>Withdrawal and payment tasks</span><span>Reports, orders and platform alerts</span></> : pushPromptAudience === 'agent' ? <><span>New delivery opportunities</span><span>Job acceptance and pickup updates</span><span>Important Errand account alerts</span></> : <><span>New orders and payment updates</span><span>Buyer messages and delivery updates</span><span>Important shop activity</span></>}</div>{'Notification' in window && Notification.permission === 'denied' ? <><p className="push-permission-help">Notifications are currently blocked by your browser. Open your browser’s site settings for {window.location.hostname}, change Notifications to Allow, then return here.</p><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Checking…' : 'I’ve allowed notifications, check again'}</button><small className="form-footnote">You can enable notifications later if you change your mind.</small></> : <><button type="button" className="modal-primary" disabled={pushBusy} onClick={() => void enablePushNotifications()}>{pushBusy ? 'Connecting this device…' : 'Enable notifications'}</button><small className="form-footnote">Your browser will ask for permission. Choose Allow. You can enable notifications later if you change your mind.</small></>}<button type="button" className="confirmation-secondary" onClick={() => { setPushPromptDismissed(true); setPushPromptOpen(false) }}>Not now</button></section></div>}
 

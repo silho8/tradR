@@ -3371,3 +3371,22 @@ h1,h2,h3,h4 { font-family: "Manrope","DM Sans",system-ui,sans-serif; }
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* Seller payout setup reminder shown when an existing seller returns without verified bank details. */
+.seller-payout-reminder-backdrop{z-index:1500!important;background:rgba(7,20,29,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.seller-payout-reminder-modal{width:min(100%,460px);padding:34px!important;border:1px solid rgba(255,255,255,.35);border-radius:18px;box-shadow:0 28px 100px rgba(0,0,0,.28)}
+.seller-payout-reminder-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 0 22px;border-radius:15px;background:#eaf2d9;color:#536f27}
+.seller-payout-reminder-modal h2{margin-top:12px}
+.seller-payout-reminder-modal>p{margin-bottom:17px}
+.seller-payout-reminder-note{display:grid;gap:6px;margin:0 0 18px;padding:14px 15px;border:1px solid var(--line,#dce4db);border-radius:12px;background:var(--surface-soft,#f5f7f2)}
+.seller-payout-reminder-note b{font-size:12px;color:var(--ink,var(--navy))}
+.seller-payout-reminder-note span{font-size:11px;line-height:1.6;color:var(--muted,#687b84)}
+.seller-payout-reminder-modal .modal-primary{min-height:48px;border-radius:9px}
+.seller-payout-reminder-modal .confirmation-secondary{display:block;width:100%;margin-top:12px}
+.theme-dark .seller-payout-reminder-modal{background:#17232d;color:#e4edf1;border-color:#354650}
+.theme-dark .seller-payout-reminder-modal h2{color:#e4edf1}
+.theme-dark .seller-payout-reminder-modal>p,.theme-dark .seller-payout-reminder-modal .form-footnote{color:#a6b5bd}
+.theme-dark .seller-payout-reminder-note{background:#101820;border-color:#354650}
+.theme-dark .seller-payout-reminder-note b{color:#e4edf1}
+@media(max-width:600px){.seller-payout-reminder-modal{padding:calc(28px + env(safe-area-inset-top)) 23px calc(28px + env(safe-area-inset-bottom))!important;border-radius:0;max-height:100dvh}.seller-payout-reminder-icon{margin-top:8px}}
