@@ -3321,3 +3321,53 @@ h1,h2,h3,h4 { font-family: "Manrope","DM Sans",system-ui,sans-serif; }
     border-radius: 11px;
   }
 }
+
+
+/* Checkout action stays visible while the cart details scroll. */
+.cart-checkout-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: grid;
+  gap: 9px;
+  margin: 12px -2px -2px;
+  padding: 13px 2px 4px;
+  background: var(--paper, #fbfcf9);
+  border-top: 1px solid var(--line, #e2e9e1);
+  box-shadow: 0 -10px 22px rgba(16,42,67,.055);
+}
+.cart-checkout-footer .cart-checkout-button {
+  position: static;
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cart-checkout-footer .cart-checkout-button:disabled {
+  cursor: wait;
+  opacity: .72;
+}
+.cart-checkout-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e7c8c2;
+  border-radius: 9px;
+  background: #fff3f0;
+  color: #99463d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.theme-dark .cart-checkout-footer { background: #17232d; border-color: #354650; }
+.theme-dark .cart-checkout-error { background: #3a2827; border-color: #69403b; color: #ffc6bc; }
+@media (max-width: 760px) {
+  .cart-backdrop > .cart-modal {
+    padding-bottom: 16px !important;
+    scroll-padding-bottom: 16px !important;
+  }
+  .cart-checkout-footer {
+    margin-bottom: 0;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

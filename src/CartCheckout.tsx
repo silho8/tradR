@@ -31,6 +31,7 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
   const [lines, setLines] = useState<CartLine[]>([])
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
   const [buyerName, setBuyerName] = useState('')
   const [buyerPhone, setBuyerPhone] = useState('')
   const [buyerNote, setBuyerNote] = useState('')
@@ -221,10 +222,24 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
   }
 
   async function checkout() {
+    setCheckoutError('')
     if (!user) { onRequireSignIn(); return }
-    if (!cartId || !lines.length || busy) return
+    if (busy) return
+    if (!cartId || !lines.length) {
+      try {
+        await loadCart()
+        setCheckoutError('Your cart was refreshed. Check the items and try checkout again.')
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Your cart could not be refreshed. Please try again.'
+        setCheckoutError(message)
+        onToast(message)
+      }
+      return
+    }
     if (buyerName.trim().length < 2 || buyerPhone.replace(/\D/g, '').length < 10) {
-      onToast('Enter your name and a valid phone number to continue.')
+      const message = 'Enter your name and a valid phone number to continue.'
+      setCheckoutError(message)
+      onToast(message)
       return
     }
     setBusy(true)
@@ -255,7 +270,16 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
       if (!result.authorization_url) throw new Error(result.error || 'Paystack could not start this payment. Try again shortly.')
       window.location.assign(result.authorization_url)
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'Checkout could not be started. Please try again.')
+      let message = error instanceof Error ? error.message : 'Checkout could not be started. Please try again.'
+      const context = error && typeof error === 'object' && 'context' in error
+        ? (error as { context?: unknown }).context
+        : null
+      if (context instanceof Response) {
+        const payload = await context.clone().json().catch(() => null) as { error?: string; message?: string } | null
+        if (payload?.error || payload?.message) message = payload.error || payload.message || message
+      }
+      setCheckoutError(message)
+      onToast(message)
     } finally {
       setBusy(false)
     }
@@ -289,8 +313,11 @@ export default function CartCheckout({ db, user, onRequireSignIn, onToast, onOrd
             <label>Note for the shop (optional)<textarea value={buyerNote} onChange={event => setBuyerNote(event.target.value)} rows={2} maxLength={1000} placeholder="Anything the seller should know?"/></label>
           </div>
           <div className="cart-total"><span>Total to pay</span><b>{money(total)}</b></div>
-          <button type="button" className="modal-primary cart-checkout-button" disabled={busy || !lines.length} onClick={() => void checkout()}>{busy ? 'Preparing secure checkout…' : 'Continue to secure payment'}</button>
-          <small className="form-footnote">Your order is created using current shop prices. The shop chooses the delivery method when accepting your order. Payment is confirmed securely by Paystack.</small>
+          <div className="cart-checkout-footer">
+            {checkoutError && <p className="cart-checkout-error" role="alert">{checkoutError}</p>}
+            <button type="button" className="modal-primary cart-checkout-button" disabled={busy || !lines.length} aria-busy={busy} onClick={() => void checkout()}>{busy ? 'Preparing secure checkout…' : 'Continue to secure payment'}</button>
+            <small className="form-footnote">Your order is created using current shop prices. The shop chooses the delivery method when accepting your order. Payment is confirmed securely by Paystack.</small>
+          </div>
         </> : <div className="cart-empty"><b>Your cart is taking a little break.</b><p>Add something from a shop to get started.</p><button type="button" className="modal-primary" onClick={() => setOpen(false)}>Keep exploring</button></div>}
       </section>
     </div>}
